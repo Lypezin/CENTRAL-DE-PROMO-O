@@ -63,6 +63,8 @@ const DELIVERY_HEADERS = [
   'updated_at',
 ]
 
+const CANONICAL_TURN_ORDER = ['GERAL', 'CAFE_DA_MANHA', 'ALMOCO', 'TARDE', 'JANTAR', 'MADRUGADA']
+
 const TURN_LABELS: Record<string, string> = {
   CAFE_DA_MANHA: 'Café da Manhã',
   ALMOCO: 'Almoço',
@@ -136,7 +138,13 @@ async function exportRanking(promo: PromoExportData): Promise<Buffer | null> {
   const configuredTurns = Array.isArray(promo.config_turnos) && promo.config_turnos.length > 0
     ? promo.config_turnos.filter((turn): turn is string => typeof turn === 'string')
     : ['CAFE_DA_MANHA', 'ALMOCO', 'TARDE', 'JANTAR', 'MADRUGADA']
-  const turns = grouping === 'geral' ? ['GERAL'] : configuredTurns
+  const turns = grouping === 'geral'
+    ? ['GERAL']
+    : [...configuredTurns].sort((a, b) => {
+        const indexA = CANONICAL_TURN_ORDER.indexOf(a)
+        const indexB = CANONICAL_TURN_ORDER.indexOf(b)
+        return (indexA === -1 ? 99 : indexA) - (indexB === -1 ? 99 : indexB)
+      })
   const rawLimit = Number(configRules.limite_ranking ?? 15)
   const limit = Number.isInteger(rawLimit) ? Math.max(1, Math.min(rawLimit, 1_000)) : 15
   const metric = resolveRankingMetric(mechanics as { metrica?: string }, configRules.tema_ninja === true)

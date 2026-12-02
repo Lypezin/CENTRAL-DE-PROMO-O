@@ -40,7 +40,7 @@ const readPublicRanking = unstable_cache(
     const configuredTurns = Array.isArray(promo.config_turnos)
       ? promo.config_turnos
       : ['CAFE_DA_MANHA', 'ALMOCO', 'TARDE', 'JANTAR', 'MADRUGADA']
-    if ((isGeral && turno !== 'GERAL') || (!isGeral && turno === 'GERAL') || (!isGeral && !configuredTurns.includes(turno))) {
+    if ((isGeral && turno !== 'GERAL') || (!isGeral && !configuredTurns.includes(turno))) {
       return { status: 400, body: { error: 'Turno não disponível para esta campanha.' } }
     }
 
@@ -79,7 +79,7 @@ const readPublicRanking = unstable_cache(
       },
     }
   },
-  ['central-public-ranking-v1'],
+  ['central-public-ranking-v2'],
   { revalidate: 30, tags: ['public-ranking'] },
 )
 

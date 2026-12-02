@@ -19,12 +19,19 @@ interface TurnoPrizesConfiguratorProps {
   handleUpdate: (fields: Partial<Promocao>) => Promise<void>
 }
 
+const CANONICAL_ORDER = ['GERAL', 'CAFE_DA_MANHA', 'ALMOCO', 'TARDE', 'JANTAR', 'MADRUGADA']
+
 const TURNOS = [
   { key: 'CAFE_DA_MANHA', label: 'Café', emoji: '☀️' },
   { key: 'ALMOCO', label: 'Almoço', emoji: '🌤️' },
   { key: 'TARDE', label: 'Tarde', emoji: '🌅' },
   { key: 'JANTAR', label: 'Jantar', emoji: '🌙' },
   { key: 'MADRUGADA', label: 'Madrugada', emoji: '⭐' }
+]
+
+const ALL_TABS = [
+  { key: 'GERAL', label: 'Geral', emoji: '🏆' },
+  ...TURNOS
 ]
 
 export default function TurnoPrizesConfigurator({
@@ -42,18 +49,27 @@ export default function TurnoPrizesConfigurator({
   const toast = useToast()
 
   const handleToggleTurno = async (turno: string) => {
-    const novosTurnos = activeTurnos.includes(turno)
+    const isRemoving = activeTurnos.includes(turno)
+    const rawNovosTurnos = isRemoving
       ? activeTurnos.filter(t => t !== turno)
       : [...activeTurnos, turno]
 
-    if (novosTurnos.length === 0) {
-      toast.warning('Pelo menos um turno deve estar ativo!')
+    const remainingShiftTurns = rawNovosTurnos.filter(t => t !== 'GERAL')
+    if (remainingShiftTurns.length === 0) {
+      toast.warning('Pelo menos um turno individual deve estar ativo!')
       return
     }
 
-    if (turnoEditorAtivo === turno && activeTurnos.includes(turno)) {
-      const remainingActive = novosTurnos.filter(t => t !== turno)
-      setTurnoEditorAtivo(remainingActive[0] || novosTurnos[0])
+    const novosTurnos = [...rawNovosTurnos].sort((a, b) => {
+      const indexA = CANONICAL_ORDER.indexOf(a)
+      const indexB = CANONICAL_ORDER.indexOf(b)
+      return (indexA === -1 ? 99 : indexA) - (indexB === -1 ? 99 : indexB)
+    })
+
+    if (turno === 'GERAL' && !isRemoving) {
+      setTurnoEditorAtivo('GERAL')
+    } else if (turnoEditorAtivo === turno && isRemoving) {
+      setTurnoEditorAtivo(novosTurnos[0])
     }
 
     setActiveTurnos(novosTurnos)
@@ -201,6 +217,8 @@ export default function TurnoPrizesConfigurator({
   }
 
   const isGeral = promo.config_regras?.mecanica?.agrupamento === 'geral'
+  const hasGeralTab = activeTurnos.includes('GERAL')
+  const activeShiftLabels = TURNOS.filter(t => activeTurnos.includes(t.key)).map(t => t.label).join(' + ')
 
   return (
     <div className="rounded-xl border border-white/[0.04] bg-[#0d2350] p-5 space-y-4">
@@ -244,23 +262,49 @@ export default function TurnoPrizesConfigurator({
               )
             })}
           </div>
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={() => handleToggleTurno('GERAL')}
+              aria-pressed={hasGeralTab}
+              className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+                hasGeralTab
+                  ? 'bg-amber-500/10 border-amber-400/45 text-white'
+                  : 'border-white/[0.06] text-slate-300 hover:border-white/15'
+              }`}
+            >
+              <span className="min-w-0">
+                <span className="block text-xs font-bold">🏆 Incluir guia Geral (soma dos turnos ativos)</span>
+                <span className="mt-0.5 block text-[11px] text-slate-400">
+                  {activeShiftLabels ? `Consolida ${activeShiftLabels} em uma aba Geral com premiação própria.` : 'Consolida os turnos ativos em uma aba Geral.'}
+                </span>
+              </span>
+              <span aria-hidden="true" className={`w-3.5 h-3.5 shrink-0 rounded-sm border flex items-center justify-center transition-all ${
+                hasGeralTab ? 'bg-amber-500 border-amber-400' : 'border-slate-600'
+              }`}>
+                {hasGeralTab && (
+                  <svg className="w-2 h-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={4} d="M5 13l4 4L19 7" /></svg>
+                )}
+              </span>
+            </button>
+          </div>
         </div>
       )}
 
       {/* Tab selector */}
-      <div role="group" aria-label="Selecionar turno para editar prêmios" className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 bg-[#0a1d3e] p-1 rounded-lg border border-white/[0.04] gap-1">
+      <div role="group" aria-label="Selecionar turno para editar prêmios" className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 bg-[#0a1d3e] p-1 rounded-lg border border-white/[0.04] gap-1">
         {isGeral ? (
           <span className="inline-flex min-h-11 items-center rounded-md bg-blue-600 px-3 py-1.5 text-xs font-bold text-white">
             Geral
           </span>
         ) : (
-          TURNOS.filter(t => activeTurnos.includes(t.key)).map(t => (
+          ALL_TABS.filter(t => activeTurnos.includes(t.key)).map(t => (
             <button
               key={t.key}
               type="button"
               onClick={() => setTurnoEditorAtivo(t.key)}
               aria-pressed={turnoEditorAtivo === t.key}
-              className={`flex min-h-11 min-w-0 items-center justify-center px-1.5 py-1.5 rounded-md text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+              className={`flex min-h-11 min-w-0 items-center justify-center gap-1 px-1.5 py-1.5 rounded-md text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
                 turnoEditorAtivo === t.key
                   ? 'bg-blue-600 text-white'
                   : 'text-slate-400 hover:text-white hover:bg-white/5'
@@ -275,7 +319,7 @@ export default function TurnoPrizesConfigurator({
       {/* Eligibility rule */}
       <div className="bg-[#0a1d3e] border border-white/[0.04] rounded-lg p-3 space-y-2">
         <label htmlFor="turno-minimo" className="text-xs font-bold text-slate-400 uppercase tracking-wider font-mono">
-          Mínimo de corridas no turno
+          {!isGeral && turnoEditorAtivo === 'GERAL' ? 'Mínimo de corridas no geral (soma dos turnos ativos)' : 'Mínimo de corridas no turno'}
         </label>
         <div className="flex items-center gap-3">
           <input

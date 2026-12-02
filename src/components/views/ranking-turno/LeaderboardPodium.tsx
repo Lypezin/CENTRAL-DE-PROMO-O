@@ -26,7 +26,7 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
 
   return (
     <>
-      {(podiumData.first || podiumData.second || podiumData.third) && <div className="hidden sm:block"><h2 className="text-xl font-black text-white">Pódio da competição</h2><p className="mt-1 text-sm text-slate-300">Os três primeiros colocados deste turno</p></div>}
+      {(podiumData.first || podiumData.second || podiumData.third) && <div className="hidden sm:block"><h2 className="text-xl font-black text-white">Pódio da competição</h2><p className="mt-1 text-sm text-slate-300">{filtroAtivo === 'GERAL' ? 'Os três primeiros colocados no ranking geral' : 'Os três primeiros colocados deste turno'}</p></div>}
 {/* 🏆 DESKTOP PODIUM SECTION (Cards tridimensionais grandes para PC) */}
       {(podiumData.first || podiumData.second || podiumData.third) && (
         <div className="mb-4 hidden grid-cols-3 items-end gap-4 pt-4 sm:grid lg:gap-6">
@@ -217,7 +217,7 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
       {/* 🏆 MOBILE COMPACT PODIUM SECTION (App-Like Stack UI) */}
       {(podiumData.first || podiumData.second || podiumData.third) && (
         <div className="sm:hidden flex flex-col gap-3 mb-6 select-none w-full max-w-full px-1">
-          <div className="px-1"><h2 className="text-lg font-black text-white">Pódio da competição</h2><p className="mt-1 text-xs text-slate-300">Os três primeiros colocados deste turno</p></div>
+          <div className="px-1"><h2 className="text-lg font-black text-white">Pódio da competição</h2><p className="mt-1 text-xs text-slate-300">{filtroAtivo === 'GERAL' ? 'Os três primeiros colocados no ranking geral' : 'Os três primeiros colocados deste turno'}</p></div>
           {/* 1st Place (Hero Card Total Width) */}
           {podiumData.first && (() => {
             const item = podiumData.first

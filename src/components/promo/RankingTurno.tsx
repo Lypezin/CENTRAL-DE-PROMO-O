@@ -21,6 +21,8 @@ const TURNO_DISPLAY: Record<string, { label: string; emoji: string; cor: string;
   'GERAL': { label: 'Geral', emoji: '🏆', cor: '#e4e4e7', corGradiente: 'linear-gradient(135deg, #71717a, #e4e4e7)' }
 }
 
+const CANONICAL_TURN_ORDER = ['GERAL', 'CAFE_DA_MANHA', 'ALMOCO', 'TARDE', 'JANTAR', 'MADRUGADA']
+
 const PUBLIC_RANKING_PAGE_SIZE = 100
 const PUBLIC_MURAL_PAGE_SIZE = 1_000
 const PUBLIC_RANKING_MAX_OFFSET = 100_000
@@ -52,15 +54,27 @@ export default function RankingTurno({
   const resolvedMetric = useMemo(() => resolveRankingMetric(mecanica, isNinja), [mecanica, isNinja])
 
   const turnosDisponiveis = useMemo(() => {
-    return isGeral ? ['GERAL'] : configTurnos
+    if (isGeral) return ['GERAL']
+    return [...configTurnos].sort((a, b) => {
+      const indexA = CANONICAL_TURN_ORDER.indexOf(a)
+      const indexB = CANONICAL_TURN_ORDER.indexOf(b)
+      return (indexA === -1 ? 99 : indexA) - (indexB === -1 ? 99 : indexB)
+    })
   }, [isGeral, configTurnos])
 
   const [filtroAtivo, setFiltroAtivo] = useState(isGeral ? 'GERAL' : (turnosDisponiveis[0] || 'CAFE_DA_MANHA'))
   const filtroAtivoEfetivo = isGeral
     ? 'GERAL'
-    : filtroAtivo === 'GERAL'
-      ? turnosDisponiveis[0] || 'CAFE_DA_MANHA'
-      : filtroAtivo
+    : turnosDisponiveis.includes(filtroAtivo)
+      ? filtroAtivo
+      : turnosDisponiveis[0] || 'CAFE_DA_MANHA'
+  const combinedShiftSummary = useMemo(() => {
+    if (isGeral || filtroAtivoEfetivo !== 'GERAL') return undefined
+    const labels = turnosDisponiveis
+      .filter((turno) => turno !== 'GERAL')
+      .map((turno) => TURNO_DISPLAY[turno]?.label || turno)
+    return labels.length > 0 ? labels.join(' + ') : undefined
+  }, [isGeral, filtroAtivoEfetivo, turnosDisponiveis])
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
   const [rankingData, setRankingData] = useState<EntregaRanking[]>([])
@@ -336,6 +350,8 @@ export default function RankingTurno({
         isMetas={isMetas}
         isNiveis={isNiveis}
         isGeral={isGeral}
+        isGeralActive={isGeral || filtroAtivoEfetivo === 'GERAL'}
+        combinedShiftSummary={combinedShiftSummary}
         mecanica={mecanica}
         formatCurrency={formatCurrency}
         formatScoreValue={formatScoreValue}

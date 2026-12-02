@@ -12,6 +12,8 @@ interface RankingRulesPanelProps {
   isMetas: boolean
   isNiveis: boolean
   isGeral: boolean
+  isGeralActive?: boolean
+  combinedShiftSummary?: string
   mecanica: MecanicaPromocao
   formatCurrency: (val: number) => string
   formatScoreValue: (val: number) => string
@@ -25,10 +27,13 @@ function RankingRulesPanelComponent({
   isMetas,
   isNiveis,
   isGeral,
+  isGeralActive,
+  combinedShiftSummary,
   mecanica,
   formatCurrency,
   formatScoreValue
 }: RankingRulesPanelProps) {
+  const showGeralHeading = isGeralActive ?? isGeral
   return (
     <div
       className="obsidian-card min-w-0 p-4 md:p-6 shadow-xl cursor-pointer relative select-none"
@@ -49,8 +54,8 @@ function RankingRulesPanelComponent({
               ? 'Desafio de Meta Individual'
               : isNiveis
               ? 'Desafio por Níveis Progressivos'
-              : isGeral
-              ? 'Ranking Geral de Competição'
+              : showGeralHeading
+              ? (combinedShiftSummary ? `Ranking Geral (${combinedShiftSummary})` : 'Ranking Geral de Competição')
               : `Ranking ${activeTurnoDisplay.label}`}
           </span>
         </h2>

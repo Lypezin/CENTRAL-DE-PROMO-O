@@ -29,6 +29,7 @@ type WizardDraft = {
   metric: Metric
   grouping: 'turno' | 'geral'
   activeShifts: string[]
+  includeGeneralTab?: boolean
   activeShift: string
   limitRanking: number
   minimumGoal: number
@@ -123,6 +124,7 @@ function parseWizardDraft(value: unknown): WizardDraft | null {
     || !validFormats.includes(value.format as CompetitionFormat) || !validMetrics.includes(value.metric as Metric)
     || (value.grouping !== 'turno' && value.grouping !== 'geral')
     || !Array.isArray(value.activeShifts) || value.activeShifts.length === 0 || value.activeShifts.some((shift) => typeof shift !== 'string' || !campaignShifts.includes(shift))
+    || (value.includeGeneralTab !== undefined && typeof value.includeGeneralTab !== 'boolean')
     || typeof value.activeShift !== 'string' || !validShifts.includes(value.activeShift)
     || !isFiniteNumber(value.limitRanking) || !isFiniteNumber(value.minimumGoal) || !isFiniteNumber(value.goalPrize)
     || !Array.isArray(value.levels) || value.levels.length === 0 || value.levels.length > 100
@@ -197,6 +199,7 @@ export default function CreatePromotionWizard() {
   const [metric, setMetric] = useState<Metric>('corridas_completadas')
   const [grouping, setGrouping] = useState<'turno' | 'geral'>('turno')
   const [activeShifts, setActiveShifts] = useState(SHIFTS.map(({ key }) => key))
+  const [includeGeneralTab, setIncludeGeneralTab] = useState(false)
   const [activeShift, setActiveShift] = useState('CAFE_DA_MANHA')
   const [limitRanking, setLimitRanking] = useState(15)
   const [minimumGoal, setMinimumGoal] = useState(50)
@@ -219,11 +222,12 @@ export default function CreatePromotionWizard() {
     step > 0 || Boolean(nome.trim() || descricao.trim() || cidade.trim() || dataInicio || dataFim)
     || format !== 'ranking' || metric !== 'corridas_completadas' || grouping !== 'turno'
     || JSON.stringify(activeShifts) !== JSON.stringify(SHIFTS.map(({ key }) => key))
+    || includeGeneralTab
     || limitRanking !== 15 || minimumGoal !== 50 || goalPrize !== 150
     || JSON.stringify(levels) !== JSON.stringify(defaultLevels())
     || rulesText.some((rule) => rule.trim()) || temaNinja || temaRanking
     || JSON.stringify(prizeGroups) !== JSON.stringify(defaultPrizeGroups())
-  ), [activeShifts, cidade, dataFim, dataInicio, descricao, format, goalPrize, grouping, levels, limitRanking, metric, minimumGoal, nome, prizeGroups, rulesText, step, temaNinja, temaRanking])
+  ), [activeShifts, cidade, dataFim, dataInicio, descricao, format, goalPrize, grouping, includeGeneralTab, levels, limitRanking, metric, minimumGoal, nome, prizeGroups, rulesText, step, temaNinja, temaRanking])
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -241,8 +245,15 @@ export default function CreatePromotionWizard() {
             setFormat(draft.format)
             setMetric(draft.metric)
             setGrouping(draft.grouping)
+            const recoveredIncludeGeneral = Boolean(draft.includeGeneralTab)
+            const recoveredAllowedTabs = draft.grouping === 'geral'
+              ? ['GERAL']
+              : recoveredIncludeGeneral
+                ? ['GERAL', ...draft.activeShifts]
+                : draft.activeShifts
             setActiveShifts(draft.activeShifts)
-            setActiveShift(draft.grouping === 'geral' ? 'GERAL' : draft.activeShifts.includes(draft.activeShift) ? draft.activeShift : draft.activeShifts[0])
+            setIncludeGeneralTab(recoveredIncludeGeneral)
+            setActiveShift(recoveredAllowedTabs.includes(draft.activeShift) ? draft.activeShift : recoveredAllowedTabs[0])
             setLimitRanking(draft.limitRanking)
             setMinimumGoal(draft.minimumGoal)
             setGoalPrize(draft.goalPrize)
@@ -279,6 +290,7 @@ export default function CreatePromotionWizard() {
       metric,
       grouping,
       activeShifts,
+      includeGeneralTab,
       activeShift,
       limitRanking,
       minimumGoal,
@@ -299,7 +311,7 @@ export default function CreatePromotionWizard() {
     } catch {
       // O wizard continua funcional mesmo se o navegador bloquear o armazenamento.
     }
-  }, [activeShift, activeShifts, cidade, dataFim, dataInicio, descricao, draftHydrated, format, goalPrize, grouping, hasUserEnteredData, levels, limitRanking, metric, minimumGoal, nome, prizeGroups, rulesText, step, temaNinja, temaRanking])
+  }, [activeShift, activeShifts, cidade, dataFim, dataInicio, descricao, draftHydrated, format, goalPrize, grouping, hasUserEnteredData, includeGeneralTab, levels, limitRanking, metric, minimumGoal, nome, prizeGroups, rulesText, step, temaNinja, temaRanking])
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -320,21 +332,30 @@ export default function CreatePromotionWizard() {
     return () => window.cancelAnimationFrame(frame)
   }, [focusRevision, step, stepError])
 
-  const configTurnos = useMemo(
-    () => format !== 'ranking' || grouping === 'geral' ? ['GERAL'] : activeShifts,
-    [activeShifts, format, grouping],
+  const orderedActiveShifts = useMemo(
+    () => SHIFTS.map(({ key }) => key).filter((key) => activeShifts.includes(key)),
+    [activeShifts],
   )
+  const configTurnos = useMemo(() => {
+    if (format !== 'ranking' || grouping === 'geral') return ['GERAL']
+    return includeGeneralTab ? ['GERAL', ...orderedActiveShifts] : orderedActiveShifts
+  }, [format, grouping, includeGeneralTab, orderedActiveShifts])
   const configPremios = useMemo(() => {
     if (format !== 'ranking') return []
-    const selectedGroups = grouping === 'geral' ? ['GERAL'] : activeShifts
-    return prizeGroups
-      .filter((group) => selectedGroups.includes(group.turno))
+    const selectedGroups = grouping === 'geral'
+      ? ['GERAL']
+      : includeGeneralTab
+        ? ['GERAL', ...orderedActiveShifts]
+        : orderedActiveShifts
+    return selectedGroups
+      .map((turno) => prizeGroups.find((group) => group.turno === turno))
+      .filter((group): group is DraftPrizeGroup => Boolean(group))
       .map((group) => ({
         ...group,
         minimo_corridas: Number(group.minimo_corridas ?? 0),
         premios: group.premios.map((prize) => ({ ...prize, valor: Number(prize.valor ?? 0) })),
       }))
-  }, [activeShifts, format, grouping, prizeGroups])
+  }, [format, grouping, includeGeneralTab, orderedActiveShifts, prizeGroups])
 
   const mechanic: MecanicaPromocao = useMemo(() => ({
     metrica: metric,
@@ -448,13 +469,26 @@ export default function CreatePromotionWizard() {
       ? activeShifts.filter((value) => value !== shift)
       : [...activeShifts, shift]
     if (next.length === 0) return
-    setActiveShifts(next)
-    if (!next.includes(activeShift)) setActiveShift(next[0])
+    const orderedNext = SHIFTS.map(({ key }) => key).filter((key) => next.includes(key))
+    setActiveShifts(orderedNext)
+    if (activeShift !== 'GERAL' && !orderedNext.includes(activeShift)) setActiveShift(orderedNext[0])
+  }
+
+  const toggleIncludeGeneralTab = () => {
+    setIncludeGeneralTab((current) => {
+      const next = !current
+      if (next) {
+        setActiveShift('GERAL')
+      } else if (activeShift === 'GERAL') {
+        setActiveShift(orderedActiveShifts[0] || 'CAFE_DA_MANHA')
+      }
+      return next
+    })
   }
 
   const changeGrouping = (nextGrouping: 'turno' | 'geral') => {
     setGrouping(nextGrouping)
-    setActiveShift(nextGrouping === 'geral' ? 'GERAL' : activeShifts[0] || 'CAFE_DA_MANHA')
+    setActiveShift(nextGrouping === 'geral' ? 'GERAL' : includeGeneralTab ? 'GERAL' : (orderedActiveShifts[0] || 'CAFE_DA_MANHA'))
   }
 
   const validateStep = (currentStep: WizardStep): ValidationIssue | null => {
@@ -630,6 +664,7 @@ export default function CreatePromotionWizard() {
     setMetric('corridas_completadas')
     setGrouping('turno')
     setActiveShifts(SHIFTS.map(({ key }) => key))
+    setIncludeGeneralTab(false)
     setActiveShift('CAFE_DA_MANHA')
     setLimitRanking(15)
     setMinimumGoal(50)
@@ -852,6 +887,24 @@ export default function CreatePromotionWizard() {
                                 })}
                               </div>
                               <p className="mt-2 text-xs text-slate-400">Ative um ou mais turnos. Cada um terá a própria premiação.</p>
+                              <div className="mt-4 rounded-xl border border-white/[.08] bg-black/20 p-3.5">
+                                <button
+                                  type="button"
+                                  aria-pressed={includeGeneralTab}
+                                  onClick={toggleIncludeGeneralTab}
+                                  className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${includeGeneralTab ? 'border-amber-400/50 bg-amber-400/[.1] text-white' : 'border-white/10 text-slate-300 hover:border-white/20'}`}
+                                >
+                                  <span>
+                                    <span className="block text-sm font-bold">🏆 Incluir guia Geral (soma dos turnos ativos)</span>
+                                    <span className="mt-0.5 block text-xs text-slate-400">
+                                      Exibe a guia Geral somando {orderedActiveShifts.map((shift) => shiftInfo(shift)?.short ?? shift).join(' + ')} com premiação própria.
+                                    </span>
+                                  </span>
+                                  <span className={`grid h-5 w-5 shrink-0 place-items-center rounded border ${includeGeneralTab ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-slate-500'}`}>
+                                    {includeGeneralTab && <Icon name="check" className="h-3.5 w-3.5" />}
+                                  </span>
+                                </button>
+                              </div>
                             </fieldset>
                           ) : (
                             <div className="rounded-xl border border-blue-300/20 bg-blue-300/[.05] px-4 py-3"><p className="text-sm font-bold text-blue-100">Premiação do ranking geral</p><p className="mt-1 text-xs text-slate-400">O mesmo ranking considera o período completo da campanha.</p></div>
@@ -859,16 +912,23 @@ export default function CreatePromotionWizard() {
 
                           <div>
                             <div role="group" aria-label="Selecionar turno para editar a premiação" className="flex gap-1 overflow-x-auto border-b border-white/10 pb-1">
-                              {(grouping === 'geral' ? ['GERAL'] : activeShifts).map((shift) => {
+                              {configTurnos.map((shift) => {
                                 const info = shiftInfo(shift)
                                 const selected = activeShift === shift
                                 const count = prizeGroups.find((group) => group.turno === shift)?.premios.length ?? 0
-                                return <button key={shift} type="button" aria-pressed={selected} onClick={() => setActiveShift(shift)} className={`shrink-0 rounded-t-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${selected ? 'border-b-2 border-blue-300 text-white' : 'text-slate-400 hover:text-slate-200'}`}>{info?.short ?? 'Geral'} <span className="ml-1 text-[10px] text-slate-400">{count}</span></button>
+                                return <button key={shift} type="button" aria-pressed={selected} onClick={() => setActiveShift(shift)} className={`shrink-0 rounded-t-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${selected ? 'border-b-2 border-blue-300 text-white' : 'text-slate-400 hover:text-slate-200'}`}>{shift === 'GERAL' ? '🏆 Geral' : (info?.short ?? shift)} <span className="ml-1 text-[10px] text-slate-400">{count}</span></button>
                               })}
                             </div>
 
                             <div className="mt-4 flex flex-col gap-4 rounded-xl border border-white/[.08] bg-black/20 p-4 sm:flex-row sm:items-end sm:justify-between">
-                              <div><p className="text-sm font-bold text-slate-100">{shiftInfo(activeShift)?.label ?? 'Ranking geral'}</p><p className="mt-1 text-xs text-slate-400">Mínimo de corridas para ser elegível</p></div>
+                              <div>
+                                <p className="text-sm font-bold text-slate-100">
+                                  {activeShift === 'GERAL' && grouping === 'turno'
+                                    ? `Ranking geral (${orderedActiveShifts.map((shift) => shiftInfo(shift)?.short ?? shift).join(' + ')})`
+                                    : (shiftInfo(activeShift)?.label ?? 'Ranking geral')}
+                                </p>
+                                <p className="mt-1 text-xs text-slate-400">Mínimo de corridas para ser elegível</p>
+                              </div>
                               <label className="flex items-center gap-2 text-xs text-slate-300"><span className="sr-only">Mínimo de corridas para {shiftInfo(activeShift)?.label ?? 'ranking geral'}</span><input id={`minimum-runs-${activeShift}`} type="number" min="0" max="1000000" step="1" value={visiblePrizeGroup.minimo_corridas ?? 0} onChange={(event) => updateMinimumRuns(event.target.value)} className="admin-input w-28 !py-2 text-center tabular-nums" /> corridas</label>
                             </div>
 
@@ -923,7 +983,7 @@ export default function CreatePromotionWizard() {
                           <SummaryItem label="Período" value={`${formatDate(dataInicio || null)} — ${formatDate(dataFim || null)}`} />
                           <SummaryItem label="Formato" value={FORMATS.find((option) => option.value === format)?.label ?? 'Ranking'} />
                           <SummaryItem label="Métrica" value={METRICS.find((option) => option.value === metric)?.label ?? 'Corridas concluídas'} />
-                          <SummaryItem label="Turnos" value={configTurnos.map((shift) => shift === 'GERAL' ? 'Geral' : shiftInfo(shift)?.short ?? shift).join(', ')} />
+                          <SummaryItem label="Turnos" value={configTurnos.map((shift) => shift === 'GERAL' ? (grouping === 'turno' ? 'Geral (soma)' : 'Geral') : shiftInfo(shift)?.short ?? shift).join(', ')} />
                           <SummaryItem label="Premiações configuradas" value={`${totalRewards} item(ns)`} />
                           <SummaryItem label="Tema" value={temaNinja ? 'Faixa Preta' : temaRanking ? 'Ranking' : 'Sem tema (padrão)'} />
                         </dl>

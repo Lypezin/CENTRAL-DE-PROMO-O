@@ -107,8 +107,11 @@ export default function GeneralSettingsForm({
                 if (setTurnoEditorAtivo) setTurnoEditorAtivo('GERAL')
               } else {
                 updates.agrupamento = 'turno'
-                novosTurnos = ['CAFE_DA_MANHA', 'ALMOCO', 'TARDE', 'JANTAR', 'MADRUGADA']
-                if (setTurnoEditorAtivo) setTurnoEditorAtivo('CAFE_DA_MANHA')
+                const hasShiftTurns = Array.isArray(promo.config_turnos) && promo.config_turnos.some(t => t !== 'GERAL')
+                novosTurnos = hasShiftTurns
+                  ? promo.config_turnos
+                  : ['CAFE_DA_MANHA', 'ALMOCO', 'TARDE', 'JANTAR', 'MADRUGADA']
+                if (setTurnoEditorAtivo && !hasShiftTurns) setTurnoEditorAtivo('CAFE_DA_MANHA')
               }
 
               setPromo({
