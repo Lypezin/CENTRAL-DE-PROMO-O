@@ -84,20 +84,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function getPrizeValue(config: unknown, turn: string, position: number): number {
-  if (!Array.isArray(config)) return 0
+function getPrizeInfo(config: unknown, turn: string, position: number): { valor: number; descricao: string } {
+  if (!Array.isArray(config)) return { valor: 0, descricao: '' }
   const turnConfig = config.find((item) => isRecord(item) && item.turno === turn)
-  if (!isRecord(turnConfig) || !Array.isArray(turnConfig.premios)) return 0
+  if (!isRecord(turnConfig) || !Array.isArray(turnConfig.premios)) return { valor: 0, descricao: '' }
 
   for (const prize of turnConfig.premios) {
     if (!isRecord(prize)) continue
-    const value = Number(prize.valor) || 0
-    if (prize.posicao === position) return value
+    const valor = Number(prize.valor) || 0
+    const descricao = typeof prize.descricao === 'string' ? prize.descricao.trim() : ''
+    if (prize.posicao === position) return { valor, descricao }
     const start = Number(prize.posicao_inicio)
     const end = Number(prize.posicao_fim)
-    if (Number.isFinite(start) && Number.isFinite(end) && position >= start && position <= end) return value
+    if (Number.isFinite(start) && Number.isFinite(end) && position >= start && position <= end) {
+      return { valor, descricao }
+    }
   }
-  return 0
+  return { valor: 0, descricao: '' }
 }
 
 function jsonError(message: string, status: number) {
@@ -157,10 +160,12 @@ async function exportRanking(promo: PromoExportData): Promise<Buffer | null> {
       metricLabel(metric),
       'Total Taxas (BRL)',
       'Prêmio Estimado (BRL)',
+      'Descrição do Prêmio',
     ]]
 
     for (const item of data.slice(0, limit) as Record<string, unknown>[]) {
       const position = Number(item.posicao) || 0
+      const prizeInfo = getPrizeInfo(promo.config_premios, turn, position)
       rows.push([
         position,
         String(item.pessoa_entregadora ?? ''),
@@ -168,7 +173,8 @@ async function exportRanking(promo: PromoExportData): Promise<Buffer | null> {
         String(item.praca ?? ''),
         metricValue(item, metric),
         Number(item.total_soma_taxas) || 0,
-        getPrizeValue(promo.config_premios, turn, position),
+        prizeInfo.valor,
+        prizeInfo.descricao,
       ])
     }
 
@@ -176,7 +182,7 @@ async function exportRanking(promo: PromoExportData): Promise<Buffer | null> {
       sheet: safeSheetName(TURN_LABELS[turn] || turn),
       data: rows,
       stickyRowsCount: 1,
-      columns: [{ width: 12 }, { width: 32 }, { width: 22 }, { width: 24 }, { width: 25 }, { width: 20 }, { width: 24 }],
+      columns: [{ width: 12 }, { width: 32 }, { width: 22 }, { width: 24 }, { width: 25 }, { width: 20 }, { width: 24 }, { width: 28 }],
     })
   }
 

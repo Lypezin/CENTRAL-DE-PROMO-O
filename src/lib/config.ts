@@ -125,10 +125,42 @@ export function getPremioInfoFromConfig(configPremios: GrupoPremiosConfig[], tur
   const turnoConfig = configPremios.find((config) => config.turno === turno)
   if (!turnoConfig) return { valor: 0 }
   for (const p of turnoConfig.premios ?? []) {
-    if (p.posicao === posicao) return { valor: p.valor ?? 0, descricao: p.descricao }
-    if (p.posicao_inicio !== undefined && p.posicao_fim !== undefined && posicao >= p.posicao_inicio && posicao <= p.posicao_fim) return { valor: p.valor ?? 0, descricao: p.descricao }
+    const trimmedDesc = typeof p.descricao === 'string' ? p.descricao.trim() : ''
+    const descricao = trimmedDesc.length > 0 ? trimmedDesc : undefined
+    if (p.posicao === posicao) return { valor: Number(p.valor) || 0, descricao }
+    if (p.posicao_inicio !== undefined && p.posicao_fim !== undefined && posicao >= p.posicao_inicio && posicao <= p.posicao_fim) {
+      return { valor: Number(p.valor) || 0, descricao }
+    }
   }
   return { valor: 0 }
+}
+
+export interface PremioDisplay {
+  valor: number
+  descricao: string
+  hasValor: boolean
+  hasDescricao: boolean
+  hasPremio: boolean
+  title: string
+}
+
+export function resolvePremioDisplay(
+  premio: { valor?: number | null; descricao?: string | null },
+  formatCurrencyFn: (val: number) => string = formatCurrency,
+): PremioDisplay {
+  const valor = Number(premio.valor) || 0
+  const descricao = typeof premio.descricao === 'string' ? premio.descricao.trim() : ''
+  const hasValor = valor > 0
+  const hasDescricao = descricao.length > 0
+  const hasPremio = hasValor || hasDescricao
+  const title = hasValor && hasDescricao
+    ? `${formatCurrencyFn(valor)} · ${descricao}`
+    : hasDescricao
+      ? descricao
+      : hasValor
+        ? formatCurrencyFn(valor)
+        : ''
+  return { valor, descricao, hasValor, hasDescricao, hasPremio, title }
 }
 
 // Gerar slug a partir de um nome

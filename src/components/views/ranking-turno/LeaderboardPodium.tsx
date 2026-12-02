@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import type { EntregaRanking, GrupoPremiosConfig, MecanicaPromocao } from '@/lib/supabase'
-import { getPremioInfoFromConfig } from '@/lib/config'
+import { getPremioInfoFromConfig, resolvePremioDisplay } from '@/lib/config'
 import { getRankingMetricHeader, getRankingMetricShortfallLabel, resolveRankingMetric } from '@/lib/rankingMetric'
 
 export interface LeaderboardPodiumProps {
@@ -36,10 +36,7 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
             const item = podiumData.second
             const requirementValue = getRequirementValue(item)
             const atingiuMinimo = requirementValue >= minimoCorridas
-            const premioInfo = getPremioInfoFromConfig(configPremios, filtroAtivo, 2)
-            const premioTeoricoValor = premioInfo.valor || 0
-            const premioTeoricoDesc = premioInfo.descricao || ''
-            const temPremio = premioTeoricoValor > 0 || premioTeoricoDesc !== ''
+            const premio = resolvePremioDisplay(getPremioInfoFromConfig(configPremios, filtroAtivo, 2), formatCurrency)
 
             const score = getScore(item)
             const scoreFormatted = formatScoreValue(score)
@@ -63,15 +60,25 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
                     <span className="text-slate-400 uppercase">{getRankingMetricHeader(resolvedMetric)}:</span>
                     <span className="text-white font-bold">{scoreFormatted}</span>
                   </div>
-                  {temPremio && (
-                    <div className="flex justify-between items-center text-[10px] font-mono">
-                      <span className="text-slate-400">Prêmio:</span>
-                      <span className={atingiuMinimo ? 'text-blue-400 font-extrabold truncate max-w-[120px]' : 'text-slate-600 line-through truncate max-w-[120px]'} title={premioTeoricoDesc || formatCurrency(premioTeoricoValor)}>
-                        {premioTeoricoDesc ? `🎁 ${premioTeoricoDesc}` : `+${formatCurrency(premioTeoricoValor)}`}
-                      </span>
+                  {premio.hasPremio && (
+                    <div className="flex justify-between items-start gap-2 text-[10px] font-mono">
+                      <span className="text-slate-400 shrink-0">Prêmio:</span>
+                      <div
+                        className={`min-w-0 flex flex-col items-end text-right leading-tight ${atingiuMinimo ? 'text-blue-400 font-extrabold' : 'text-slate-500 line-through'}`}
+                        title={premio.title}
+                      >
+                        {premio.hasValor && (
+                          <span className="whitespace-nowrap">+{formatCurrency(premio.valor)}</span>
+                        )}
+                        {premio.hasDescricao && (
+                          <span className={`break-words [overflow-wrap:anywhere] ${premio.hasValor ? 'mt-0.5 text-[10px] font-bold opacity-90' : ''}`}>
+                            🎁 {premio.descricao}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   )}
-                  {!atingiuMinimo && temPremio && (
+                  {!atingiuMinimo && premio.hasPremio && (
                     <div className="text-[8px] bg-blue-500/10 text-blue-400 border border-blue-500/20 p-1.5 rounded-lg font-bold uppercase font-mono tracking-wider text-center">
                       {getRankingMetricShortfallLabel(resolvedMetric, minimoCorridas - requirementValue)}
                     </div>
@@ -89,10 +96,7 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
             const item = podiumData.first
             const requirementValue = getRequirementValue(item)
             const atingiuMinimo = requirementValue >= minimoCorridas
-            const premioInfo = getPremioInfoFromConfig(configPremios, filtroAtivo, 1)
-            const premioTeoricoValor = premioInfo.valor || 0
-            const premioTeoricoDesc = premioInfo.descricao || ''
-            const temPremio = premioTeoricoValor > 0 || premioTeoricoDesc !== ''
+            const premio = resolvePremioDisplay(getPremioInfoFromConfig(configPremios, filtroAtivo, 1), formatCurrency)
 
             const score = getScore(item)
             const scoreFormatted = formatScoreValue(score)
@@ -117,15 +121,25 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
                     <span className="text-slate-400 uppercase">{getRankingMetricHeader(resolvedMetric)}:</span>
                     <span className="text-white font-extrabold text-xs">{scoreFormatted}</span>
                   </div>
-                  {temPremio && (
-                    <div className="flex justify-between items-center text-[10px] font-mono">
-                      <span className="text-slate-400">Prêmio Líder:</span>
-                      <span className={atingiuMinimo ? 'text-blue-400 font-black text-xs truncate max-w-[120px]' : 'text-slate-600 line-through truncate max-w-[120px]'} title={premioTeoricoDesc || formatCurrency(premioTeoricoValor)}>
-                        {premioTeoricoDesc ? `🎁 ${premioTeoricoDesc}` : `+${formatCurrency(premioTeoricoValor)}`}
-                      </span>
+                  {premio.hasPremio && (
+                    <div className="flex justify-between items-start gap-2 text-[10px] font-mono">
+                      <span className="text-slate-400 shrink-0">Prêmio Líder:</span>
+                      <div
+                        className={`min-w-0 flex flex-col items-end text-right leading-tight ${atingiuMinimo ? 'text-blue-400 font-black text-xs' : 'text-slate-500 line-through'}`}
+                        title={premio.title}
+                      >
+                        {premio.hasValor && (
+                          <span className="whitespace-nowrap">+{formatCurrency(premio.valor)}</span>
+                        )}
+                        {premio.hasDescricao && (
+                          <span className={`break-words [overflow-wrap:anywhere] ${premio.hasValor ? 'mt-0.5 text-[10px] font-bold opacity-90' : ''}`}>
+                            🎁 {premio.descricao}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   )}
-                  {!atingiuMinimo && temPremio && (
+                  {!atingiuMinimo && premio.hasPremio && (
                     <div className="text-[8px] bg-blue-500/10 text-blue-400 border border-blue-500/20 p-1.5 rounded-lg font-bold uppercase font-mono tracking-wider text-center">
                       {getRankingMetricShortfallLabel(resolvedMetric, minimoCorridas - requirementValue)}
                     </div>
@@ -143,10 +157,7 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
             const item = podiumData.third
             const requirementValue = getRequirementValue(item)
             const atingiuMinimo = requirementValue >= minimoCorridas
-            const premioInfo = getPremioInfoFromConfig(configPremios, filtroAtivo, 3)
-            const premioTeoricoValor = premioInfo.valor || 0
-            const premioTeoricoDesc = premioInfo.descricao || ''
-            const temPremio = premioTeoricoValor > 0 || premioTeoricoDesc !== ''
+            const premio = resolvePremioDisplay(getPremioInfoFromConfig(configPremios, filtroAtivo, 3), formatCurrency)
 
             const score = getScore(item)
             const scoreFormatted = formatScoreValue(score)
@@ -170,15 +181,25 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
                     <span className="text-slate-400 uppercase">{getRankingMetricHeader(resolvedMetric)}:</span>
                     <span className="text-white font-bold">{scoreFormatted}</span>
                   </div>
-                  {temPremio && (
-                    <div className="flex justify-between items-center text-[10px] font-mono">
-                      <span className="text-slate-400">Prêmio:</span>
-                      <span className={atingiuMinimo ? 'text-blue-400 font-extrabold truncate max-w-[120px]' : 'text-slate-600 line-through truncate max-w-[120px]'} title={premioTeoricoDesc || formatCurrency(premioTeoricoValor)}>
-                        {premioTeoricoDesc ? `🎁 ${premioTeoricoDesc}` : `+${formatCurrency(premioTeoricoValor)}`}
-                      </span>
+                  {premio.hasPremio && (
+                    <div className="flex justify-between items-start gap-2 text-[10px] font-mono">
+                      <span className="text-slate-400 shrink-0">Prêmio:</span>
+                      <div
+                        className={`min-w-0 flex flex-col items-end text-right leading-tight ${atingiuMinimo ? 'text-blue-400 font-extrabold' : 'text-slate-500 line-through'}`}
+                        title={premio.title}
+                      >
+                        {premio.hasValor && (
+                          <span className="whitespace-nowrap">+{formatCurrency(premio.valor)}</span>
+                        )}
+                        {premio.hasDescricao && (
+                          <span className={`break-words [overflow-wrap:anywhere] ${premio.hasValor ? 'mt-0.5 text-[10px] font-bold opacity-90' : ''}`}>
+                            🎁 {premio.descricao}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   )}
-                  {!atingiuMinimo && temPremio && (
+                  {!atingiuMinimo && premio.hasPremio && (
                     <div className="text-[8px] bg-blue-500/10 text-blue-400 border border-blue-500/20 p-1.5 rounded-lg font-bold uppercase font-mono tracking-wider text-center">
                       {getRankingMetricShortfallLabel(resolvedMetric, minimoCorridas - requirementValue)}
                     </div>
@@ -201,10 +222,7 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
           {podiumData.first && (() => {
             const item = podiumData.first
             const atingiuMinimo = getRequirementValue(item) >= minimoCorridas
-            const premioInfo = getPremioInfoFromConfig(configPremios, filtroAtivo, 1)
-            const premioTeoricoValor = premioInfo.valor || 0
-            const premioTeoricoDesc = premioInfo.descricao || ''
-            const temPremio = premioTeoricoValor > 0 || premioTeoricoDesc !== ''
+            const premio = resolvePremioDisplay(getPremioInfoFromConfig(configPremios, filtroAtivo, 1), formatCurrency)
             const score = getScore(item)
             const scoreFormatted = formatScoreValue(score)
 
@@ -235,11 +253,21 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
                     <div className="text-2xl font-mono text-blue-400 font-black leading-none">{scoreFormatted}</div>
                   </div>
 
-                  {temPremio && (
+                  {premio.hasPremio && (
                     <div className="min-w-0 max-w-full text-right flex flex-col items-end">
                        <div className="text-[9px] text-slate-400 font-mono mb-1">Prêmio:</div>
-                       <div className={`max-w-full text-xs font-black px-2 py-1 rounded-md break-words [overflow-wrap:anywhere] ${atingiuMinimo ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : 'bg-slate-800/50 text-slate-400 line-through border border-slate-700/50'}`}>
-                         {premioTeoricoDesc ? `🎁 ${premioTeoricoDesc}` : `+${formatCurrency(premioTeoricoValor)}`}
+                       <div
+                         className={`max-w-full inline-flex flex-col items-end gap-0.5 text-xs font-black px-2 py-1 rounded-md leading-tight break-words [overflow-wrap:anywhere] ${atingiuMinimo ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : 'bg-slate-800/50 text-slate-400 line-through border border-slate-700/50'}`}
+                         title={premio.title}
+                       >
+                         {premio.hasValor && (
+                           <span className="whitespace-nowrap">+{formatCurrency(premio.valor)}</span>
+                         )}
+                         {premio.hasDescricao && (
+                           <span className={`break-words [overflow-wrap:anywhere] ${premio.hasValor ? 'text-[11px] font-bold opacity-90' : ''}`}>
+                             🎁 {premio.descricao}
+                           </span>
+                         )}
                        </div>
                     </div>
                   )}
@@ -253,10 +281,7 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
             {podiumData.second && (() => {
               const item = podiumData.second
               const atingiuMinimo = getRequirementValue(item) >= minimoCorridas
-              const premioInfo = getPremioInfoFromConfig(configPremios, filtroAtivo, 2)
-              const premioTeoricoValor = premioInfo.valor || 0
-              const premioTeoricoDesc = premioInfo.descricao || ''
-              const temPremio = premioTeoricoValor > 0 || premioTeoricoDesc !== ''
+              const premio = resolvePremioDisplay(getPremioInfoFromConfig(configPremios, filtroAtivo, 2), formatCurrency)
               const score = getScore(item)
               const scoreFormatted = formatScoreValue(score)
 
@@ -275,9 +300,19 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
 
                   <div className="mt-auto pt-2 border-t border-white/[0.02] relative z-10">
                     <div className="text-[12px] font-mono text-slate-300 font-bold leading-tight">{scoreFormatted}</div>
-                    {temPremio && (
-                      <div className={`text-xs font-mono font-black mt-1 break-words [overflow-wrap:anywhere] ${atingiuMinimo ? 'text-blue-400' : 'text-slate-400 line-through'}`}>
-                        {premioTeoricoDesc ? `🎁 ${premioTeoricoDesc}` : `+${formatCurrency(premioTeoricoValor)}`}
+                    {premio.hasPremio && (
+                      <div
+                        className={`mt-1 flex flex-col gap-0.5 font-mono leading-tight ${atingiuMinimo ? 'text-blue-400' : 'text-slate-400 line-through'}`}
+                        title={premio.title}
+                      >
+                        {premio.hasValor && (
+                          <span className="text-xs font-black whitespace-nowrap">+{formatCurrency(premio.valor)}</span>
+                        )}
+                        {premio.hasDescricao && (
+                          <span className={`break-words [overflow-wrap:anywhere] ${premio.hasValor ? 'text-[11px] font-bold opacity-90' : 'text-xs font-black'}`}>
+                            🎁 {premio.descricao}
+                          </span>
+                        )}
                       </div>
                     )}
                   </div>
@@ -289,10 +324,7 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
             {podiumData.third && (() => {
               const item = podiumData.third
               const atingiuMinimo = getRequirementValue(item) >= minimoCorridas
-              const premioInfo = getPremioInfoFromConfig(configPremios, filtroAtivo, 3)
-              const premioTeoricoValor = premioInfo.valor || 0
-              const premioTeoricoDesc = premioInfo.descricao || ''
-              const temPremio = premioTeoricoValor > 0 || premioTeoricoDesc !== ''
+              const premio = resolvePremioDisplay(getPremioInfoFromConfig(configPremios, filtroAtivo, 3), formatCurrency)
               const score = getScore(item)
               const scoreFormatted = formatScoreValue(score)
 
@@ -311,9 +343,19 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
 
                   <div className="mt-auto pt-2 border-t border-white/[0.02] relative z-10">
                     <div className="text-[12px] font-mono text-slate-300 font-bold leading-tight">{scoreFormatted}</div>
-                    {temPremio && (
-                      <div className={`text-xs font-mono font-black mt-1 break-words [overflow-wrap:anywhere] ${atingiuMinimo ? 'text-blue-400' : 'text-slate-400 line-through'}`}>
-                        {premioTeoricoDesc ? `🎁 ${premioTeoricoDesc}` : `+${formatCurrency(premioTeoricoValor)}`}
+                    {premio.hasPremio && (
+                      <div
+                        className={`mt-1 flex flex-col gap-0.5 font-mono leading-tight ${atingiuMinimo ? 'text-blue-400' : 'text-slate-400 line-through'}`}
+                        title={premio.title}
+                      >
+                        {premio.hasValor && (
+                          <span className="text-xs font-black whitespace-nowrap">+{formatCurrency(premio.valor)}</span>
+                        )}
+                        {premio.hasDescricao && (
+                          <span className={`break-words [overflow-wrap:anywhere] ${premio.hasValor ? 'text-[11px] font-bold opacity-90' : 'text-xs font-black'}`}>
+                            🎁 {premio.descricao}
+                          </span>
+                        )}
                       </div>
                     )}
                   </div>

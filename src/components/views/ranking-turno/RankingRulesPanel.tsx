@@ -1,6 +1,7 @@
 'use client'
 
 import { memo } from 'react'
+import { resolvePremioDisplay } from '@/lib/config'
 import type { GrupoPremiosConfig, MecanicaPromocao } from '@/lib/supabase'
 
 interface RankingRulesPanelProps {
@@ -78,16 +79,34 @@ function RankingRulesPanelComponent({
               </div>
 
               <div className="grid grid-cols-1 min-[480px]:grid-cols-2 sm:grid-cols-4 gap-3">
-                {activeTurnoConfig?.premios?.map((p, idx) => (
-                  <div key={idx} className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-3.5 text-center font-mono hover:bg-[#14356f] hover:border-white/10 transition-all duration-300 shadow-inner copa-prize-badge">
-                    <div className="text-[9px] text-slate-400 uppercase font-bold tracking-wider mb-1">
-                      {p.posicao ? `${p.posicao}º Lugar` : `${p.posicao_inicio}º ao ${p.posicao_fim}º`}
+                {activeTurnoConfig?.premios?.map((p, idx) => {
+                  const premio = resolvePremioDisplay(p, formatCurrency)
+                  return (
+                    <div key={idx} className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-3.5 text-center font-mono hover:bg-[#14356f] hover:border-white/10 transition-all duration-300 shadow-inner copa-prize-badge flex flex-col justify-center">
+                      <div className="text-[9px] text-slate-400 uppercase font-bold tracking-wider mb-1">
+                        {p.posicao ? `${p.posicao}º Lugar` : `${p.posicao_inicio}º ao ${p.posicao_fim}º`}
+                      </div>
+                      {premio.hasValor && premio.hasDescricao ? (
+                        <div className="flex flex-col items-center">
+                          <div className="font-extrabold text-sm text-blue-300">
+                            {formatCurrency(premio.valor)}
+                          </div>
+                          <div className="mt-1 text-xs font-bold text-blue-200/90 break-words [overflow-wrap:anywhere]">
+                            🎁 {premio.descricao}
+                          </div>
+                        </div>
+                      ) : premio.hasDescricao ? (
+                        <div className="font-extrabold text-sm text-blue-300 break-words [overflow-wrap:anywhere]">
+                          🎁 {premio.descricao}
+                        </div>
+                      ) : (
+                        <div className="font-extrabold text-sm text-blue-300">
+                          {formatCurrency(premio.valor)}
+                        </div>
+                      )}
                     </div>
-                    <div className="font-extrabold text-sm text-blue-300 break-words [overflow-wrap:anywhere]">
-                      {p.descricao && !p.valor ? `🎁 ${p.descricao}` : formatCurrency(p.valor ?? 0)}
-                    </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
 
               {(!activeTurnoConfig?.premios || activeTurnoConfig.premios.length === 0) && (

@@ -110,7 +110,7 @@ export default function TurnoPrizeRow({
         type="text"
         value={premio.descricao || ''}
         onChange={e => onUpdate(idx, 'descricao', e.target.value)}
-        placeholder="Descrição"
+        placeholder="Adicional ou descrição (opcional)"
         className="min-h-11 flex-1 min-w-[100px] bg-[#0d2350] border border-white/[0.06] rounded-md text-sm text-slate-200 px-3 py-1.5 focus:outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-400 placeholder:text-slate-400"
       />
 

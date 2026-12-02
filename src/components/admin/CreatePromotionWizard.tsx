@@ -8,6 +8,7 @@ import PromoPreviewCard from '@/components/admin/PromoPreviewCard'
 import AdminConfirmDialog from '@/components/admin/AdminConfirmDialog'
 import AdminDateInput from '@/components/admin/AdminDateInput'
 import TurnoPrizeRow, { type PrizeEditorField, type PrizeEntry, type TurnoPrizeConfig } from '@/components/admin/TurnoPrizeRow'
+import { resolvePremioDisplay } from '@/lib/config'
 import type { MecanicaPromocao, Promocao, RegrasPromocao } from '@/lib/supabase'
 
 type CompetitionFormat = 'ranking' | 'metas' | 'niveis'
@@ -870,7 +871,7 @@ export default function CreatePromotionWizard() {
                             </div>
 
                             <div className="mt-4 space-y-2">
-                              <div className="flex items-end justify-between gap-3"><div><h3 className="text-sm font-bold text-slate-200">Prêmios por posição</h3><p className="mt-1 text-xs text-slate-400">Valores em reais; faixas não podem se sobrepor.</p></div><button id="add-prize" type="button" disabled={visiblePrizeGroup.premios.length >= 100 || firstFreePosition(visiblePrizeGroup.premios) === null} onClick={addPrize} className="min-h-10 shrink-0 rounded-lg border border-blue-300/20 px-3 text-xs font-bold text-blue-100 transition-colors hover:bg-blue-300/[.08] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">+ Adicionar</button></div>
+                              <div className="flex items-end justify-between gap-3"><div><h3 className="text-sm font-bold text-slate-200">Prêmios por posição</h3><p className="mt-1 text-xs text-slate-400">Valores em reais e descrição opcional (exibidos juntos quando ambos forem preenchidos); faixas não podem se sobrepor.</p></div><button id="add-prize" type="button" disabled={visiblePrizeGroup.premios.length >= 100 || firstFreePosition(visiblePrizeGroup.premios) === null} onClick={addPrize} className="min-h-10 shrink-0 rounded-lg border border-blue-300/20 px-3 text-xs font-bold text-blue-100 transition-colors hover:bg-blue-300/[.08] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">+ Adicionar</button></div>
                               {visiblePrizeGroup.premios.map((prize, index) => (
                                 <TurnoPrizeRow key={prize.id || `${activeShift}-${index}`} idPrefix={`prize-${activeShift}-${index}`} premio={prize} idx={index} isFirst={index === 0} isLast={index === visiblePrizeGroup.premios.length - 1} onUpdate={updatePrize} onRemove={removePrize} onMoveUp={(itemIndex) => movePrize(itemIndex, -1)} onMoveDown={(itemIndex) => movePrize(itemIndex, 1)} />
                               ))}
@@ -935,7 +936,20 @@ export default function CreatePromotionWizard() {
                                     const position = prize.posicao != null
                                       ? `${NUMBER_FORMAT.format(prize.posicao)}º lugar`
                                       : `${NUMBER_FORMAT.format(prize.posicao_inicio ?? 0)}º–${NUMBER_FORMAT.format(prize.posicao_fim ?? 0)}º lugares`
-                                    return <li key={prize.id} className="flex flex-wrap items-baseline gap-x-2"><span>{position}: <strong className="text-white">{BRL_FORMAT.format(prize.valor)}</strong></span>{prize.descricao?.trim() && <span className="text-xs text-slate-400">{prize.descricao.trim()}</span>}</li>
+                                    const premioDisplay = resolvePremioDisplay(prize, (val) => BRL_FORMAT.format(val))
+                                    return (
+                                      <li key={prize.id} className="flex flex-wrap items-baseline gap-x-2">
+                                        <span>
+                                          {position}:{' '}
+                                          {premioDisplay.hasValor ? (
+                                            <strong className="text-white">{BRL_FORMAT.format(premioDisplay.valor)}</strong>
+                                          ) : !premioDisplay.hasDescricao ? (
+                                            <strong className="text-white">{BRL_FORMAT.format(0)}</strong>
+                                          ) : null}
+                                        </span>
+                                        {premioDisplay.hasDescricao && <span className="text-xs text-blue-200">🎁 {premioDisplay.descricao}</span>}
+                                      </li>
+                                    )
                                   })}
                                 </ul>
                               </section>

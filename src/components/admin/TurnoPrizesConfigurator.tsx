@@ -292,8 +292,11 @@ export default function TurnoPrizesConfigurator({
 
       {/* Prizes */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider font-mono">Prêmios por posição</h3>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider font-mono">Prêmios por posição</h3>
+            <p className="mt-1 text-xs text-slate-400">O valor em R$ e a descrição aparecem juntos no ranking quando ambos estiverem preenchidos.</p>
+          </div>
           <button
             type="button"
             onClick={handleAddPremioRow}

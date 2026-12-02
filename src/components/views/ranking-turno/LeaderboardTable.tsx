@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import type { EntregaRanking, GrupoPremiosConfig, MecanicaPromocao } from '@/lib/supabase'
-import { getPremioFromConfig, getPremioInfoFromConfig } from '@/lib/config'
+import { getPremioInfoFromConfig, resolvePremioDisplay } from '@/lib/config'
 import { getRankingMetricHeader, getRankingMetricShortfallLabel, resolveRankingMetric } from '@/lib/rankingMetric'
 
 export interface LeaderboardTableProps {
@@ -36,7 +36,7 @@ export const LeaderboardTable = memo(function LeaderboardTable({
         <div className="w-18 sm:w-28 shrink-0 text-right pr-2 sm:pr-5">
           {getRankingMetricHeader(resolvedMetric)}
         </div>
-        <div className="w-24 sm:w-36 shrink-0 text-right">Prêmio</div>
+        <div className="w-24 sm:w-40 shrink-0 text-right">Prêmio</div>
       </div>
 
       {/* Table Body Rows */}
@@ -47,10 +47,7 @@ export const LeaderboardTable = memo(function LeaderboardTable({
 
           const requirementValue = getRequirementValue(item)
           const atingiuMinimo = requirementValue >= minimoCorridas
-          const premioTeorico = getPremioFromConfig(configPremios, filtroAtivo, item.posicao)
-          const premioInfo = getPremioInfoFromConfig(configPremios, filtroAtivo, item.posicao)
-          const premio = atingiuMinimo ? premioTeorico : 0
-          const temDescricao = !!premioInfo.descricao
+          const premio = resolvePremioDisplay(getPremioInfoFromConfig(configPremios, filtroAtivo, item.posicao), formatCurrency)
 
           const score = getScore(item)
           const scoreFormatted = formatScoreValue(score)
@@ -112,34 +109,38 @@ export const LeaderboardTable = memo(function LeaderboardTable({
               </div>
 
               {/* Eligibility & Prizes Column */}
-              <div className="col-span-1 min-w-0 border-t border-white/[.06] pt-3 text-right flex flex-col items-end justify-center font-mono sm:w-36 sm:shrink-0 sm:border-0 sm:pt-0">
+              <div className="col-span-1 min-w-0 border-t border-white/[.06] pt-3 text-right flex flex-col items-end justify-center font-mono sm:w-40 sm:shrink-0 sm:border-0 sm:pt-0">
                 <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:hidden">Prêmio</span>
-                {temDescricao ? (
+                {premio.hasPremio ? (
                   atingiuMinimo ? (
-                    <span className="inline-flex max-w-full items-center gap-0.5 rounded border border-blue-500/20 bg-blue-500/10 px-2 py-1 text-right text-xs font-black tracking-tight text-blue-300 break-words [overflow-wrap:anywhere]" title={premioInfo.descricao}>
-                      🎁 {premioInfo.descricao}
-                    </span>
-                  ) : (
-                    <div className="flex flex-col items-end leading-none">
-                      <span className="max-w-full text-xs text-slate-400 line-through font-bold break-words [overflow-wrap:anywhere]" title={premioInfo.descricao}>
-                        🎁 {premioInfo.descricao}
-                      </span>
-                      <span className="text-[8px] sm:text-[9px] text-blue-300 bg-blue-500/10 border border-blue-500/20 px-1 py-0.5 rounded font-black uppercase mt-1 tracking-tighter">
-                        {getRankingMetricShortfallLabel(resolvedMetric, minimoCorridas - requirementValue)}
-                      </span>
+                    <div
+                      className="inline-flex max-w-full flex-col items-end gap-0.5 rounded border border-blue-500/20 bg-blue-500/10 px-2 py-1 text-right text-blue-400 tracking-tight leading-tight break-words [overflow-wrap:anywhere]"
+                      title={premio.title}
+                    >
+                      {premio.hasValor && (
+                        <span className="whitespace-nowrap text-[11px] font-black">
+                          +{formatCurrency(premio.valor)}
+                        </span>
+                      )}
+                      {premio.hasDescricao && (
+                        <span className={`break-words [overflow-wrap:anywhere] ${premio.hasValor ? 'text-[10px] font-bold opacity-90 leading-snug' : 'text-xs font-black'}`}>
+                          🎁 {premio.descricao}
+                        </span>
+                      )}
                     </div>
-                  )
-                ) : premioTeorico > 0 ? (
-                  atingiuMinimo ? (
-                    <span className="inline-flex items-center gap-0.5 text-blue-400 text-[11px] font-black tracking-tight bg-blue-500/10 px-2 py-1 rounded border border-blue-500/20">
-                      +{formatCurrency(premio)}
-                    </span>
                   ) : (
-                    <div className="flex flex-col items-end leading-none">
-                      <span className="text-[10px] text-slate-600 line-through font-bold">
-                        +{formatCurrency(premioTeorico)}
-                      </span>
-                      <span className="text-[8px] sm:text-[9px] text-blue-300 bg-blue-500/10 border border-blue-500/20 px-1 py-0.5 rounded font-black uppercase mt-1 tracking-tighter">
+                    <div className="flex flex-col items-end gap-0.5 leading-tight" title={premio.title}>
+                      {premio.hasValor && (
+                        <span className="whitespace-nowrap text-[10px] text-slate-500 line-through font-bold">
+                          +{formatCurrency(premio.valor)}
+                        </span>
+                      )}
+                      {premio.hasDescricao && (
+                        <span className="max-w-full text-[10px] text-slate-500 line-through font-bold break-words [overflow-wrap:anywhere]">
+                          🎁 {premio.descricao}
+                        </span>
+                      )}
+                      <span className="text-[8px] sm:text-[9px] text-blue-300 bg-blue-500/10 border border-blue-500/20 px-1 py-0.5 rounded font-black uppercase mt-0.5 tracking-tighter">
                         {getRankingMetricShortfallLabel(resolvedMetric, minimoCorridas - requirementValue)}
                       </span>
                     </div>
