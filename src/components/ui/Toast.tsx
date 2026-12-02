@@ -60,7 +60,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ toast }}>
       {children}
       {/* Toast Portal Container */}
-      <div className="fixed bottom-5 right-5 z-[9999] flex flex-col gap-3 max-w-md w-full pointer-events-none px-4 sm:px-0">
+      <div className="fixed inset-x-4 bottom-5 z-[9999] flex flex-col gap-3 pointer-events-none sm:inset-x-auto sm:right-5 sm:w-full sm:max-w-md">
         {toasts.map((t) => (
           <ToastItem key={t.id} toast={t} onClose={() => removeToast(t.id)} />
         ))}

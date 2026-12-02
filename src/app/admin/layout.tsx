@@ -61,18 +61,18 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
 
   if (session.status === 'checking') {
     return (
-      <main className="admin-shell -mt-16 flex min-h-screen items-center justify-center bg-slate-50 px-4 text-center text-slate-900" role="status" aria-live="polite">
+      <div className="admin-shell -mt-16 flex min-h-screen items-center justify-center bg-slate-50 px-4 text-center text-slate-900" data-admin-theme={adminTheme} role="status" aria-live="polite">
         <div>
           <span className="mx-auto block size-6 animate-spin rounded-full border-2 border-blue-200 border-t-blue-700" aria-hidden="true" />
           <p className="mt-4 text-sm text-slate-600">Verificando acesso administrativo…</p>
         </div>
-      </main>
+      </div>
     )
   }
 
   if (session.status === 'unavailable') {
     return (
-      <main className="admin-shell -mt-16 flex min-h-screen items-center justify-center bg-slate-50 px-4 text-center text-slate-900">
+      <div className="admin-shell -mt-16 flex min-h-screen items-center justify-center bg-slate-50 px-4 text-center text-slate-900" data-admin-theme={adminTheme}>
         <section className="max-w-md rounded-2xl border border-amber-200 bg-white p-6 shadow-sm">
           <h1 className="text-balance text-lg font-bold">Não foi possível verificar o acesso</h1>
           <p role="alert" className="mt-2 text-pretty text-sm leading-6 text-slate-600">O serviço de sessão está temporariamente indisponível. Tente verificar novamente.</p>
@@ -80,12 +80,16 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             {retrying ? 'Verificando…' : 'Tentar novamente'}
           </button>
         </section>
-      </main>
+      </div>
     )
   }
 
   if (session.status === 'unauthenticated') {
-    return <AdminLoginScreen onSuccess={setAuthenticated} />
+    return (
+      <div className="admin-shell -mt-16 min-h-screen bg-slate-50 text-slate-950" data-admin-theme={adminTheme}>
+        <AdminLoginScreen onSuccess={setAuthenticated} adminTheme={adminTheme} onToggleTheme={toggleAdminTheme} />
+      </div>
+    )
   }
 
   const navItems = [

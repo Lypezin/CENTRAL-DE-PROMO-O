@@ -67,14 +67,14 @@ function RankingMetasComponent({
                       <div className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-0.5 font-mono">Progresso</div>
                       <div className="text-sm font-bold text-white font-mono">
                         {formatScoreValue(score)}{' '}
-                        <span className="text-slate-600 text-xs font-normal">/ {formatScoreValue(target)}</span>
+                        <span className="text-slate-400 text-xs font-normal">/ {formatScoreValue(target)}</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-2">
                     {/* Glowing thin progress track */}
-                    <div className="h-[4px] w-full bg-white/[0.01] border border-white/[0.04] rounded-full overflow-hidden">
+                    <div className="h-[4px] w-full bg-white/10 border border-white/10 rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-1000 ${
                           atingido
@@ -104,7 +104,7 @@ function RankingMetasComponent({
 
                     <div className="text-[10px] text-slate-400 font-mono">
                       Prêmio Garantido:{' '}
-                      <strong className={atingido ? 'text-blue-400 font-extrabold' : 'text-slate-600'}>
+                      <strong className={atingido ? 'text-blue-400 font-extrabold' : 'text-slate-400'}>
                         {formatCurrency(prize)}
                       </strong>
                     </div>
@@ -128,7 +128,7 @@ function RankingMetasComponent({
         </h3>
 
         {winners.length === 0 ? (
-          <p className="text-xs text-slate-600 pl-1 italic font-sans">
+          <p className="text-xs text-slate-400 pl-1 italic font-sans">
             Ninguém atingiu o objetivo desta semana ainda. Seja o primeiro!
           </p>
         ) : (

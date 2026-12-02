@@ -120,7 +120,7 @@ export default function TurnoPrizeRow({
           type="button"
           onClick={() => onMoveUp?.(idx)}
           disabled={isFirst}
-          className={`grid min-h-11 min-w-11 place-items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${isFirst ? 'text-slate-700' : 'text-slate-300 hover:text-white hover:bg-white/5'}`}
+          className="grid min-h-11 min-w-11 place-items-center rounded-lg text-slate-300 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
           aria-label={`Mover prêmio ${idx + 1} para cima`}
         >
           <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 15l7-7 7 7" /></svg>
@@ -129,7 +129,7 @@ export default function TurnoPrizeRow({
           type="button"
           onClick={() => onMoveDown?.(idx)}
           disabled={isLast}
-          className={`grid min-h-11 min-w-11 place-items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${isLast ? 'text-slate-700' : 'text-slate-300 hover:text-white hover:bg-white/5'}`}
+          className="grid min-h-11 min-w-11 place-items-center rounded-lg text-slate-300 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
           aria-label={`Mover prêmio ${idx + 1} para baixo`}
         >
           <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" /></svg>

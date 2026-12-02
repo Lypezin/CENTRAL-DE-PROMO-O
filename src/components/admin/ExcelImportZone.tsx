@@ -430,7 +430,7 @@ export default function ExcelImportZone({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={busy}
-            className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-slate-900 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-all hover:border-blue-500/40 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="admin-btn-secondary !min-h-10 !px-4 !py-2 text-xs uppercase tracking-wider disabled:cursor-not-allowed disabled:opacity-60"
           >
             Selecionar arquivo
           </button>
@@ -455,7 +455,7 @@ export default function ExcelImportZone({
             {validationProgress.stage !== 'reading' && <span className="shrink-0 font-mono text-blue-300">{validationProgress.percent}%</span>}
           </div>
           {validationProgress.stage !== 'reading' && (
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.05]">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
               <div className="h-full rounded-full bg-blue-500 transition-all duration-200" style={{ width: `${validationProgress.percent}%` }} />
             </div>
           )}
@@ -530,7 +530,7 @@ export default function ExcelImportZone({
             <span>Enviando registros validados</span>
             <span className="text-blue-400">{progresso}%</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.05]">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
             <div className="h-full rounded-full bg-blue-500 transition-all duration-300" style={{ width: `${progresso}%` }} />
           </div>
         </div>

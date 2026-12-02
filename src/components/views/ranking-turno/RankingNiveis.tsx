@@ -72,7 +72,7 @@ function RankingNiveisComponent({
                       {!isCopa && <p className="text-xs text-slate-300 mt-1 break-words [overflow-wrap:anywhere]">{item.praca}</p>}
                     </div>
                     <div className="min-w-0 text-left sm:text-right">
-                      <div className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-0.5 font-mono font-bold">VALOR ACUMULADO</div>
+                      <div className="text-[9px] text-slate-400 uppercase tracking-wider mb-0.5 font-mono font-bold">VALOR ACUMULADO</div>
                       <div className="text-sm font-bold text-white font-mono">{formatScoreValue(score)}</div>
                     </div>
                   </div>
@@ -89,7 +89,7 @@ function RankingNiveisComponent({
                             className={`min-w-0 p-3.5 rounded-xl border text-center transition-colors duration-300 shadow-inner ${
                               concluido
                                 ? 'bg-blue-500/5 border-blue-500/25 text-blue-400 shadow-blue-950/5'
-                                : 'bg-slate-900/10 border-white/[0.02] text-slate-600'
+                                : 'bg-slate-900/30 border-white/[0.06] text-slate-400'
                             }`}
                           >
                             <div className="text-[8px] uppercase font-bold tracking-wider opacity-70 font-mono">Nível {n.nivel}</div>
@@ -128,7 +128,7 @@ function RankingNiveisComponent({
 
                     <div className="text-[10px] text-slate-400 font-mono">
                       Prêmio Estimado:{' '}
-                      <strong className={premioAtual > 0 ? 'text-blue-400 font-extrabold' : 'text-slate-600'}>
+                      <strong className={premioAtual > 0 ? 'text-blue-400 font-extrabold' : 'text-slate-400'}>
                         {formatCurrency(premioAtual)}
                       </strong>
                     </div>
@@ -169,7 +169,7 @@ function RankingNiveisComponent({
 
           if (driversWithLevels.length === 0) {
             return (
-              <p className="text-xs text-slate-600 pl-1 italic font-sans">
+              <p className="text-xs text-slate-400 pl-1 italic font-sans">
                 Nenhum entregador atingiu os níveis de corte ainda. Acelere nas entregas!
               </p>
             )

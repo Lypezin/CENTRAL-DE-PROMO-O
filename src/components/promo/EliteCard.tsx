@@ -66,7 +66,7 @@ export default function EliteCard({ config }: { config: EliteConfig }) {
     setError('')
 
     if (!selectedMonth) {
-      setError('Nenhum mes disponivel para consulta.')
+      setError('Nenhum mês disponível para consulta.')
       setResults([])
       return
     }
@@ -119,7 +119,7 @@ export default function EliteCard({ config }: { config: EliteConfig }) {
             <div className="rounded-2xl border border-blue-500/20 bg-blue-500/10 p-4 lg:min-w-[220px]">
               <div className="text-[10px] font-bold uppercase tracking-wider text-blue-300">Meta mensal</div>
               <div className="mt-2 text-3xl font-black text-white">{config.target}</div>
-              <div className="text-[11px] text-zinc-400">pedidos aceitos e concluidos</div>
+              <div className="text-[11px] text-zinc-400">pedidos aceitos e concluídos</div>
             </div>
           </div>
         </div>
@@ -128,7 +128,7 @@ export default function EliteCard({ config }: { config: EliteConfig }) {
           <div className="rounded-2xl border border-white/[0.05] bg-[#09090b]/90 p-4 md:p-5">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
               <div className="flex-1">
-                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">Mes</div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Mês</div>
                 <div className="mt-2 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
                   {loadingMonths ? (
                     [...Array(3)].map((_, index) => (
@@ -148,7 +148,7 @@ export default function EliteCard({ config }: { config: EliteConfig }) {
                         className={`whitespace-nowrap rounded-xl border px-3 py-2 text-[11px] font-bold capitalize transition-all ${
                           selectedMonth === month.value
                             ? 'border-blue-400/40 bg-blue-500/12 text-blue-200'
-                            : 'border-zinc-800 bg-zinc-950/80 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300'
+                            : 'border-zinc-800 bg-zinc-950/80 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
                         }`}
                       >
                         {normalizeMonthLabel(month.label)}
@@ -163,7 +163,7 @@ export default function EliteCard({ config }: { config: EliteConfig }) {
               </div>
 
               <div className="w-full xl:max-w-[520px]">
-                <label htmlFor="elite-search" className="mb-2 block text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
+                <label htmlFor="elite-search" className="mb-2 block text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
                   Entregador
                 </label>
                 <div className="flex flex-col gap-2 sm:flex-row">
@@ -179,7 +179,7 @@ export default function EliteCard({ config }: { config: EliteConfig }) {
                       }
                     }}
                     placeholder="Digite o nome"
-                    className="w-full rounded-xl border border-zinc-800 bg-black/30 px-3 py-3 text-sm text-white outline-none transition-all placeholder:text-zinc-600 focus:border-blue-400/50 focus:ring-2 focus:ring-blue-400/10"
+                    className="w-full rounded-xl border border-zinc-800 bg-black/30 px-3 py-3 text-sm text-white outline-none transition-all placeholder:text-zinc-400 focus:border-blue-400/50 focus:ring-2 focus:ring-blue-400/10"
                   />
                   <button
                     type="button"
@@ -193,8 +193,8 @@ export default function EliteCard({ config }: { config: EliteConfig }) {
               </div>
             </div>
 
-            <div className="mt-4 text-[11px] text-zinc-500">
-              {selectedMonthLabel ? `Mes selecionado: ${selectedMonthLabel}` : 'Aguardando dados mensais'}
+            <div className="mt-4 text-[11px] text-zinc-400">
+              {selectedMonthLabel ? `Mês selecionado: ${selectedMonthLabel}` : 'Aguardando dados mensais'}
             </div>
 
             {error && (
@@ -205,7 +205,7 @@ export default function EliteCard({ config }: { config: EliteConfig }) {
           </div>
 
           <div className="mt-5 overflow-hidden rounded-2xl border border-white/[0.05] bg-[#09090b]/90">
-            <div className="hidden grid-cols-[minmax(0,1.6fr)_140px_180px] gap-4 border-b border-white/[0.05] px-5 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500 md:grid">
+            <div className="hidden grid-cols-[minmax(0,1.6fr)_140px_180px] gap-4 border-b border-white/[0.05] px-5 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400 md:grid">
               <div>Entregador</div>
               <div className="text-right">Pedidos</div>
               <div className="text-right">Status</div>
@@ -230,7 +230,7 @@ export default function EliteCard({ config }: { config: EliteConfig }) {
                           <div className={`truncate text-sm font-black ${result.isElite ? 'text-blue-200' : 'text-white'}`}>
                             {result.nome}
                           </div>
-                          <div className="mt-1 truncate text-[11px] text-zinc-500">{result.praca}</div>
+                          <div className="mt-1 truncate text-[11px] text-zinc-400">{result.praca}</div>
                           <div className="mt-3 h-2 overflow-hidden rounded-full bg-zinc-900">
                             <div
                               className={`h-full rounded-full transition-all duration-500 ${
@@ -242,12 +242,12 @@ export default function EliteCard({ config }: { config: EliteConfig }) {
                         </div>
 
                         <div className="flex items-center justify-between md:block md:text-right">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 md:hidden">Pedidos</div>
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 md:hidden">Pedidos</div>
                           <div className="text-2xl font-black text-white md:text-xl">{result.totalPedidos}</div>
                         </div>
 
                         <div className="flex items-center justify-between md:block md:text-right">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 md:hidden">Status</div>
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 md:hidden">Status</div>
                           {result.isElite ? (
                             <div className="inline-flex rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-blue-200">
                               Elite
@@ -263,11 +263,11 @@ export default function EliteCard({ config }: { config: EliteConfig }) {
                   )
                 })
               ) : hasSearched ? (
-                <div className="px-5 py-10 text-center text-sm text-zinc-500">
-                  Nenhum entregador encontrado para essa busca no mes selecionado.
+                <div className="px-5 py-10 text-center text-sm text-zinc-400">
+                  Nenhum entregador encontrado para essa busca no mês selecionado.
                 </div>
               ) : (
-                <div className="px-5 py-10 text-center text-sm text-zinc-500">
+                <div className="px-5 py-10 text-center text-sm text-zinc-400">
                   Pesquise um entregador para consultar o acumulado mensal.
                 </div>
               )}

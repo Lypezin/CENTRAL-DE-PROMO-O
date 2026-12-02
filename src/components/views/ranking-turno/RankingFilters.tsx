@@ -38,7 +38,7 @@ function RankingFiltersComponent({
           onChange={e => setSearchQuery(e.target.value)}
           className="min-h-12 w-full bg-[#0d2350] border border-white/[0.04] focus:border-blue-500/80 rounded-xl py-3 pl-10 pr-12 text-base text-white focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-colors placeholder-slate-400 font-sans"
         />
-        <svg className="w-4 h-4 text-slate-600 group-focus-within:text-blue-400 absolute left-3.5 top-3 transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg className="w-4 h-4 text-slate-400 group-focus-within:text-blue-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
         {searchQuery && (

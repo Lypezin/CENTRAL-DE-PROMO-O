@@ -96,7 +96,7 @@ export default function PromotionManagementWorkspace({ promoId }: { promoId: str
 
   if (loading) {
     return (
-      <main className="admin-theme min-h-screen px-4 py-8 sm:px-6 lg:px-8" role="status" aria-live="polite">
+      <div className="admin-theme min-h-screen px-4 py-8 sm:px-6 lg:px-8" role="status" aria-live="polite">
         <div className="mx-auto max-w-7xl space-y-5">
           <div className="h-8 w-1/3 animate-pulse rounded-lg bg-slate-200" />
           <div className="h-14 animate-pulse rounded-xl bg-slate-200" />
@@ -105,13 +105,13 @@ export default function PromotionManagementWorkspace({ promoId }: { promoId: str
             <div className="h-96 animate-pulse rounded-xl bg-slate-200" />
           </div>
         </div>
-      </main>
+      </div>
     )
   }
 
   if (!promo) {
     return (
-      <main className="admin-theme flex min-h-[60vh] items-center justify-center px-4 py-10">
+      <div className="admin-theme flex min-h-[60vh] items-center justify-center px-4 py-10">
         <section className="max-w-lg rounded-xl border border-red-200 bg-white p-6 text-center shadow-sm">
           <h1 className="text-balance text-lg font-semibold text-slate-950">Não foi possível carregar esta campanha</h1>
           <p role="alert" className="mt-2 text-pretty text-sm leading-6 text-red-800">{loadError || 'A campanha não está disponível nesta sessão.'}</p>
@@ -120,7 +120,7 @@ export default function PromotionManagementWorkspace({ promoId }: { promoId: str
             <Link href="/admin" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">Voltar às campanhas</Link>
           </div>
         </section>
-      </main>
+      </div>
     )
   }
 
@@ -140,7 +140,7 @@ export default function PromotionManagementWorkspace({ promoId }: { promoId: str
         }
 
   return (
-    <main className="admin-theme min-h-screen px-4 py-8 sm:px-6 lg:px-8">
+    <div className="admin-theme min-h-screen px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="space-y-4 border-b border-slate-200 pb-6">
           <Link href="/admin#promocoes" className="inline-flex min-h-10 items-center gap-2 rounded-lg pr-3 text-sm font-semibold text-slate-600 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
@@ -284,7 +284,7 @@ export default function PromotionManagementWorkspace({ promoId }: { promoId: str
           onConfirm={confirmAction}
         />
       )}
-    </main>
+    </div>
   )
 }
 

@@ -4,9 +4,11 @@ import { useState, useEffect } from 'react'
 
 interface AdminLoginScreenProps {
   onSuccess: (nomeAdmin: string) => void
+  adminTheme?: 'light' | 'dark'
+  onToggleTheme?: () => void
 }
 
-export default function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
+export default function AdminLoginScreen({ onSuccess, adminTheme = 'light', onToggleTheme }: AdminLoginScreenProps) {
   const [setupRequired, setSetupRequired] = useState<boolean | null>(null)
   const [usuario, setUsuario] = useState('')
   const [senha, setSenha] = useState('')
@@ -82,19 +84,36 @@ export default function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
 
   return (
     <div className="admin-theme min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-slate-50">
+      {onToggleTheme && (
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-pressed={adminTheme === 'dark'}
+          aria-label={adminTheme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
+          className="admin-btn-secondary absolute right-4 top-4 z-20 !min-h-10 !px-3 text-xs sm:right-6 sm:top-6"
+        >
+          {adminTheme === 'dark' ? (
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path strokeLinecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M20.5 15.3A8.5 8.5 0 0 1 8.7 3.5 8.5 8.5 0 1 0 20.5 15.3Z" /></svg>
+          )}
+          <span>{adminTheme === 'dark' ? 'Claro' : 'Escuro'}</span>
+        </button>
+      )}
+
       {/* Ambient tech grid */}
       <div className="tech-grid opacity-60"></div>
 
       {/* Ambient Glows */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-blue-500/10 rounded-full blur-[100px] pointer-events-none"></div>
 
-      <div className="obsidian-card p-8 sm:p-10 rounded-3xl max-w-[420px] w-full relative z-10 animate-slide-up shadow-2xl shadow-black/80 flex flex-col items-center">
+      <div className="obsidian-card p-8 sm:p-10 rounded-3xl max-w-[420px] w-full relative z-10 animate-slide-up flex flex-col items-center">
         {setupRequired === null ? (
           setupError ? (
             <div className="text-center py-10 flex min-h-[300px] flex-col items-center justify-center">
               <p className="text-lg font-black text-blue-200">Acesso temporariamente indisponível</p>
               <p role="alert" className="mt-2 max-w-sm text-sm leading-6 text-slate-400">{setupError}</p>
-              <button type="button" onClick={() => { setSetupError(''); setSetupRetryCount((count) => count + 1) }} className="mt-5 min-h-11 rounded-lg bg-blue-300 px-4 text-sm font-black text-slate-950 transition-colors hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Tentar novamente</button>
+              <button type="button" onClick={() => { setSetupError(''); setSetupRetryCount((count) => count + 1) }} className="admin-btn-primary mt-5">Tentar novamente</button>
             </div>
           ) : (
             <div className="text-center py-10 flex flex-col items-center justify-center min-h-[300px]">

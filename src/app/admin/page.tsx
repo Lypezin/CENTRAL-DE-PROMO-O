@@ -136,7 +136,7 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="admin-theme min-h-screen px-4 py-8 sm:px-6 lg:px-8">
+    <div className="admin-theme min-h-screen px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-8">
         <header className="flex flex-col justify-between gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-end">
           <div className="space-y-2">
@@ -187,7 +187,7 @@ export default function AdminPage() {
           </div>
         </details>
       </div>
-    </main>
+    </div>
   )
 }
 

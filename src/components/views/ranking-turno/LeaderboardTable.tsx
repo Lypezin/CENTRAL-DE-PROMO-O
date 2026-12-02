@@ -87,7 +87,7 @@ export const LeaderboardTable = memo(function LeaderboardTable({
                 </div>
 
                 {/* Micro progress track */}
-                <div className="h-[2px] w-3/4 bg-white/[0.02] rounded-full overflow-hidden mt-1.5 hidden sm:block">
+                <div className="h-[2px] w-3/4 bg-white/10 rounded-full overflow-hidden mt-1.5 hidden sm:block">
                   <div
                     className={`h-full rounded-full transition-all duration-1000 ease-out ${
                       isTop1 ? 'bg-blue-500' : isTop2 ? 'bg-slate-400' : isTop3 ? 'bg-blue-600' : 'bg-blue-500'
@@ -146,7 +146,7 @@ export const LeaderboardTable = memo(function LeaderboardTable({
                     </div>
                   )
                 ) : (
-                  <span className="text-[9px] text-slate-700 font-bold uppercase tracking-wider select-none">
+                  <span className="text-xs text-slate-400 font-bold uppercase tracking-wider select-none">
                     -
                   </span>
                 )}

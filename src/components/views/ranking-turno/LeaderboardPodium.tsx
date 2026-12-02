@@ -83,7 +83,7 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
                       {getRankingMetricShortfallLabel(resolvedMetric, minimoCorridas - requirementValue)}
                     </div>
                   )}
-                  <div className="h-[3px] w-full bg-white/[0.02] rounded-full overflow-hidden">
+                  <div className="h-[3px] w-full bg-white/10 rounded-full overflow-hidden">
                     <div className="h-full bg-slate-400 group-hover:bg-blue-400 transition-all duration-1000" style={{ width: `${progresso}%` }}></div>
                   </div>
                 </div>
@@ -144,7 +144,7 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
                       {getRankingMetricShortfallLabel(resolvedMetric, minimoCorridas - requirementValue)}
                     </div>
                   )}
-                  <div className="h-[3px] w-full bg-white/[0.02] rounded-full overflow-hidden">
+                  <div className="h-[3px] w-full bg-white/10 rounded-full overflow-hidden">
                     <div className="h-full bg-blue-400 shadow-[0_0_10px_rgba(56,189,248,0.4)] group-hover:bg-blue-300 transition-all duration-1000" style={{ width: `${progresso}%` }}></div>
                   </div>
                 </div>
@@ -204,7 +204,7 @@ export const LeaderboardPodium = memo(function LeaderboardPodium({
                       {getRankingMetricShortfallLabel(resolvedMetric, minimoCorridas - requirementValue)}
                     </div>
                   )}
-                  <div className="h-[3px] w-full bg-white/[0.02] rounded-full overflow-hidden">
+                  <div className="h-[3px] w-full bg-white/10 rounded-full overflow-hidden">
                     <div className="h-full bg-blue-600 group-hover:bg-blue-500 transition-all duration-1000" style={{ width: `${progresso}%` }}></div>
                   </div>
                 </div>

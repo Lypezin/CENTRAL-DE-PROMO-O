@@ -649,7 +649,7 @@ export default function CreatePromotionWizard() {
   }
 
   return (
-    <main className="admin-theme admin-wizard min-h-screen px-4 py-8 text-slate-950 sm:px-6 lg:px-8">
+    <div className="admin-theme admin-wizard min-h-screen px-4 py-8 text-slate-950 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl pb-24">
         <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-white/10 pb-6">
           <div>
@@ -669,7 +669,7 @@ export default function CreatePromotionWizard() {
         </header>
 
         <div className="mb-4 flex items-center justify-between gap-3 text-xs font-bold text-slate-300"><span>Passo {step + 1} de 4</span><span>{STEP_LABELS[step]}</span></div>
-        <div className="mb-5 h-1 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Progresso da criação" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={4}><div className="h-full rounded-full bg-blue-300 transition-all duration-300 motion-reduce:transition-none" style={{ width: `${(step + 1) * 25}%` }} /></div>
+        <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label="Progresso da criação" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={4}><div className="h-full rounded-full bg-blue-600 transition-all duration-300 motion-reduce:transition-none" style={{ width: `${(step + 1) * 25}%` }} /></div>
         <ol aria-label="Etapas da criação" className="mb-8 grid grid-cols-4 gap-1.5 sm:gap-3">
           {STEP_LABELS.map((label, index) => {
             const isCurrent = step === index
@@ -681,11 +681,11 @@ export default function CreatePromotionWizard() {
                   onClick={() => index < step && goToStep(index as WizardStep)}
                   disabled={index > step || saving}
                   aria-current={isCurrent ? 'step' : undefined}
-                  className={`flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border px-1 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 sm:justify-start sm:px-3 ${
+                  className={`flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border px-1 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:justify-start sm:px-3 ${
                     isCurrent ? 'border-blue-300/45 bg-blue-300/[.09] text-white' : isComplete ? 'border-white/10 bg-white/[.035] text-slate-200 hover:border-white/20' : 'border-white/[.06] bg-black/20 text-slate-400'
                   }`}
                 >
-                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[11px] font-black ${isCurrent ? 'border-blue-200 bg-blue-200 text-slate-950' : isComplete ? 'border-blue-300/30 bg-blue-300/10 text-blue-200' : 'border-white/15 text-slate-400'}`}>
+                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[11px] font-black ${isCurrent ? 'border-blue-700 bg-blue-700 text-white' : isComplete ? 'border-blue-300/30 bg-blue-300/10 text-blue-200' : 'border-white/15 text-slate-400'}`}>
                     {isComplete ? <Icon name="check" className="h-3.5 w-3.5" /> : `0${index + 1}`}
                   </span>
                   <span className="hidden text-xs font-bold sm:inline sm:text-sm">{label}</span><span className="sr-only sm:hidden">{label}</span>
@@ -713,7 +713,7 @@ export default function CreatePromotionWizard() {
                   className="min-h-[440px] rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 lg:p-9"
                 >
                   {stepError && (
-                    <div ref={stepErrorRef} tabIndex={-1} role="alert" aria-live="assertive" className="mb-5 rounded-lg border border-rose-300/20 bg-rose-300/[.07] px-4 py-3 text-sm text-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-300/60">
+                    <div ref={stepErrorRef} tabIndex={-1} role="alert" aria-live="assertive" className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 focus:outline-none focus:ring-2 focus:ring-red-600/40">
                       {stepError}
                     </div>
                   )}
@@ -771,7 +771,9 @@ export default function CreatePromotionWizard() {
                                 setMetric(option.value)
                                 if (option.value === 'pontos') changeGrouping('geral')
                               }} aria-pressed={selected} className={`flex min-h-16 items-start gap-3 rounded-lg border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${selected ? 'border-blue-300/40 bg-blue-300/[.07]' : 'border-white/[.08] bg-black/15 hover:border-white/20'}`}>
-                                <span className={`mt-0.5 h-4 w-4 shrink-0 rounded-full border ${selected ? 'border-blue-200 bg-blue-200 shadow-[inset_0_0_0_3px_#0d2350]' : 'border-slate-500'}`} />
+                                <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border ${selected ? 'border-blue-600 bg-blue-600' : 'border-slate-500'}`}>
+                                  {selected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                                </span>
                                 <span><span className="block text-sm font-semibold text-slate-100">{option.label}</span><span className="mt-0.5 block text-xs text-slate-400">{option.detail}</span></span>
                               </button>
                             )
@@ -983,8 +985,8 @@ export default function CreatePromotionWizard() {
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
               <p className="hidden text-xs text-slate-400 sm:block">Etapa {step + 1} de {STEP_LABELS.length}</p>
               <div className="ml-auto flex items-center gap-2 sm:gap-3">
-                {step === 0 ? <Link href="/admin" className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-slate-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">Cancelar</Link> : <button type="button" disabled={saving} onClick={() => goToStep((step - 1) as WizardStep)} className="min-h-11 rounded-lg border border-white/10 px-4 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/[.05] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">Voltar</button>}
-                {step < 3 ? <button type="button" onClick={handleNext} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-300 px-4 text-sm font-black text-slate-950 transition-colors hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-5">{step === 2 ? 'Revisar promoção' : 'Próximo passo'} <Icon name="arrow" className="h-4 w-4" /></button> : <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-300 px-4 text-sm font-black text-slate-950 transition-colors hover:bg-blue-200 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-5">{saving ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-950/30 border-t-slate-950" /> Criando rascunho…</> : <>Criar e importar planilha <Icon name="check" className="h-4 w-4" /></>}</button>}
+                {step === 0 ? <Link href="/admin" className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">Cancelar</Link> : <button type="button" disabled={saving} onClick={() => goToStep((step - 1) as WizardStep)} className="admin-btn-secondary disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">Voltar</button>}
+                {step < 3 ? <button type="button" onClick={handleNext} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 sm:px-5">{step === 2 ? 'Revisar promoção' : 'Próximo passo'} <Icon name="arrow" className="h-4 w-4" /></button> : <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-bold text-white transition-colors hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 sm:px-5">{saving ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" /> Criando rascunho…</> : <>Criar e importar planilha <Icon name="check" className="h-4 w-4" /></>}</button>}
               </div>
             </div>
           </footer>
@@ -1002,7 +1004,7 @@ export default function CreatePromotionWizard() {
           setDiscardConfirmOpen(false)
         }}
       />
-    </main>
+    </div>
   )
 }
 
