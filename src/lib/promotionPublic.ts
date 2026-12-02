@@ -36,6 +36,7 @@ export function projectPublicRules(value: unknown): RegrasPromocao | null {
     ordem: typeof value.ordem === 'number' && Number.isInteger(value.ordem) && value.ordem >= 0 ? value.ordem : undefined,
     limite_ranking: typeof value.limite_ranking === 'number' && Number.isInteger(value.limite_ranking) && value.limite_ranking >= 1 && value.limite_ranking <= 500 ? value.limite_ranking : undefined,
     tema_ninja: typeof value.tema_ninja === 'boolean' ? value.tema_ninja : undefined,
+    tema_ranking: typeof value.tema_ranking === 'boolean' ? value.tema_ranking : undefined,
     regras_texto: Array.isArray(value.regras_texto)
       ? value.regras_texto.slice(0, 100).filter((rule): rule is string => typeof rule === 'string' && rule.length <= 2_000)
       : undefined,

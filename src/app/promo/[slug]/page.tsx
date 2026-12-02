@@ -4,6 +4,8 @@ import RankingTurno from '@/components/promo/RankingTurno'
 import Link from 'next/link'
 import StatusBadge from '@/components/ui/StatusBadge'
 import NinjaThemeForcer from '@/components/promo/NinjaThemeForcer'
+import RankingThemeForcer from '@/components/promo/RankingThemeForcer'
+import RankingThemeArt from '@/components/promo/RankingThemeArt'
 
 export default async function PromoPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -24,6 +26,7 @@ export default async function PromoPage({ params }: { params: Promise<{ slug: st
   const configRegrasPublicas = promo.config_regras ? {
     limite_ranking: promo.config_regras.limite_ranking,
     tema_ninja: promo.config_regras.tema_ninja,
+    tema_ranking: promo.config_regras.tema_ranking,
     mecanica: promo.config_regras.mecanica,
     regras_texto: promo.config_regras.regras_texto,
   } : {}
@@ -54,10 +57,12 @@ export default async function PromoPage({ params }: { params: Promise<{ slug: st
   const maxData = maxDataRes.data?.[0]?.data_do_periodo || null
 
   const isNinja = promo.config_regras?.tema_ninja === true
+  const isRankingTheme = !promo.destaque_copa && !isNinja && promo.config_regras?.tema_ranking === true
 
   return (
-    <div className={`max-w-5xl min-w-0 mx-auto px-4 md:px-8 py-5 sm:py-8 animate-slide-up ${promo.destaque_copa ? 'promo-page-copa' : ''} ${isNinja ? 'promo-page-ninja' : ''}`}>
+    <div className={`max-w-5xl min-w-0 mx-auto px-4 md:px-8 py-5 sm:py-8 animate-slide-up ${promo.destaque_copa ? 'promo-page-copa' : ''} ${isNinja ? 'promo-page-ninja' : ''} ${isRankingTheme ? 'promo-page-ranking' : ''}`}>
       {isNinja && <NinjaThemeForcer />}
+      {isRankingTheme && <RankingThemeForcer />}
       {/* Back button link */}
       <div className="mb-6">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-lg pr-3 text-xs font-semibold text-slate-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
@@ -111,6 +116,67 @@ export default async function PromoPage({ params }: { params: Promise<{ slug: st
                 <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider font-mono mb-1.5 sm:mb-2 text-slate-400 relative z-10">Período dos Dados</div>
                 <div className="flex items-center gap-2 text-slate-200 relative z-10">
                   <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-pulse shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className="min-w-0 font-mono text-xs md:text-sm font-black tracking-tight break-words">
+                    {minData && maxData ? (
+                      minData === maxData
+                        ? `Dia ${formatData(minData)}`
+                        : `${formatData(minData)} — ${formatData(maxData)}`
+                    ) : (
+                      'Aguardando dados...'
+                    )}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : isRankingTheme ? (
+        <div className="ranking-hero-banner mb-7 sm:mb-10 flex flex-col items-center text-center relative overflow-hidden">
+          <div className="pointer-events-none absolute -right-10 -top-6 h-64 w-56 opacity-25 sm:right-2 sm:top-0 sm:h-80 sm:w-72 sm:opacity-30" aria-hidden="true">
+            <RankingThemeArt variant="hero" />
+          </div>
+          <span className="absolute text-amber-300/25 text-2xl animate-[spin_10s_linear_infinite] select-none pointer-events-none" style={{ top: '14%', left: '8%' }} aria-hidden="true">✦</span>
+          <span className="absolute text-amber-200/20 text-3xl animate-[spin_7s_linear_infinite_reverse] select-none pointer-events-none" style={{ bottom: '20%', left: '12%' }} aria-hidden="true">✦</span>
+
+          <div className="flex flex-col items-center gap-4 relative z-10 w-full">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-3.5 py-1 text-xs sm:text-sm font-extrabold tracking-widest uppercase text-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.18)]">
+              <span aria-hidden="true">🏆</span>
+              <span>Edição Especial Ranking</span>
+            </div>
+
+            {promo.cidade && (
+              <span className="inline-flex items-center text-[10px] sm:text-xs font-bold tracking-wider uppercase border px-3 py-1.5 rounded-md font-mono bg-[#071128]/80 border-amber-300/30 text-amber-100 shadow-[0_0_18px_rgba(245,158,11,0.12)]">
+                Praça: {promo.cidade}
+              </span>
+            )}
+
+            <h1 className="max-w-full text-[clamp(1.7rem,7vw,3.75rem)] leading-tight font-black tracking-tight mt-1 mb-1 text-gradient-ranking [overflow-wrap:anywhere]">
+              {promo.nome}
+            </h1>
+
+            <p className="text-slate-200 max-w-2xl text-sm md:text-base leading-relaxed mt-1 mb-3 sm:mb-6 font-medium [overflow-wrap:anywhere]">
+              {promo.descricao || 'Sem descrição.'}
+            </p>
+
+            <div className="grid w-full max-w-3xl gap-3 sm:grid-cols-2 sm:gap-4">
+              <div className="min-w-0 bg-[#08152f]/80 border border-amber-300/20 rounded-xl p-3.5 sm:p-4 md:p-5 shadow-lg text-left relative group hover:border-amber-300/40 transition-colors">
+                <div className="absolute inset-0 bg-gradient-to-br from-amber-400/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-xl" />
+                <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider font-mono mb-1.5 sm:mb-2 text-amber-200/75 relative z-10">Período de Validade</div>
+                <div className="text-slate-100 flex items-center gap-2 relative z-10">
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span className="min-w-0 font-mono text-xs md:text-sm font-black tracking-tight break-words">{formatData(promo.data_inicio)} — {formatData(promo.data_fim)}</span>
+                </div>
+              </div>
+
+              <div className="min-w-0 bg-[#08152f]/80 border border-amber-300/20 rounded-xl p-3.5 sm:p-4 md:p-5 shadow-lg text-left relative group hover:border-amber-300/40 transition-colors">
+                <div className="absolute inset-0 bg-gradient-to-br from-amber-400/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-xl" />
+                <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider font-mono mb-1.5 sm:mb-2 text-amber-200/75 relative z-10">Período dos Dados</div>
+                <div className="flex items-center gap-2 text-amber-100 relative z-10">
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-pulse shrink-0 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <span className="min-w-0 font-mono text-xs md:text-sm font-black tracking-tight break-words">

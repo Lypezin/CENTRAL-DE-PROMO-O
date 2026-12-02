@@ -221,6 +221,7 @@ export default function PromotionManagementWorkspace({ promoId }: { promoId: str
                 <SummaryItem label="Início" value={formatDate(promo.data_inicio)} />
                 <SummaryItem label="Encerramento" value={formatDate(promo.data_fim)} />
                 <SummaryItem label="Status atual" value={promo.status === 'rascunho' ? 'Rascunho' : promo.status === 'ativa' ? 'Ativa' : 'Encerrada'} />
+                <SummaryItem label="Tema" value={promo.config_regras?.tema_ninja ? 'Faixa Preta' : promo.config_regras?.tema_ranking ? 'Ranking' : 'Sem tema (padrão)'} />
               </dl>
 
               <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">

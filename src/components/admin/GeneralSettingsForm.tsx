@@ -195,41 +195,57 @@ export default function GeneralSettingsForm({
 
       {/* Toggles + Save */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 border-t border-white/[0.04]">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              const nextTemaNinja = !promo.config_regras?.tema_ninja
-              const currentMetric = promo.config_regras?.mecanica?.metrica
-              const shouldSwitchMetric = nextTemaNinja && currentMetric !== 'faturamento_taxas'
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tema visual da promoção">
+          {([
+            { key: 'padrao', label: 'Sem tema', active: !promo.config_regras?.tema_ninja && !promo.config_regras?.tema_ranking },
+            { key: 'ninja', label: 'Faixa Preta', active: promo.config_regras?.tema_ninja === true },
+            { key: 'ranking', label: 'Ranking', active: promo.config_regras?.tema_ranking === true },
+          ] as const).map((option) => (
+            <button
+              key={option.key}
+              type="button"
+              aria-pressed={option.active}
+              onClick={() => {
+                const nextTemaNinja = option.key === 'ninja'
+                const nextTemaRanking = option.key === 'ranking'
+                const currentMetric = promo.config_regras?.mecanica?.metrica
+                const shouldSwitchMetric = nextTemaNinja && currentMetric !== 'faturamento_taxas'
 
-              setPromo({
-                ...promo,
-                config_regras: {
-                  ...(promo.config_regras || {}),
-                  tema_ninja: nextTemaNinja,
-                  mecanica: {
-                    ...(promo.config_regras?.mecanica || {}),
-                    ...(shouldSwitchMetric ? { metrica: 'faturamento_taxas' } : {})
+                setPromo({
+                  ...promo,
+                  config_regras: {
+                    ...(promo.config_regras || {}),
+                    tema_ninja: nextTemaNinja,
+                    tema_ranking: nextTemaRanking,
+                    mecanica: {
+                      ...(promo.config_regras?.mecanica || {}),
+                      ...(shouldSwitchMetric ? { metrica: 'faturamento_taxas' } : {})
+                    }
                   }
-                }
-              })
-            }}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all ${
-              promo.config_regras?.tema_ninja
-                ? 'bg-slate-500/10 border-slate-500/30 text-slate-300'
-                : 'border-white/[0.04] text-slate-400 hover:text-slate-300 hover:border-white/10'
-            }`}
-          >
-            <div className={`w-3 h-3 rounded-sm border flex items-center justify-center transition-all ${
-              promo.config_regras?.tema_ninja ? 'bg-slate-500 border-slate-400' : 'border-slate-600'
-            }`}>
-              {promo.config_regras?.tema_ninja && (
-                <svg className="w-2 h-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={4} d="M5 13l4 4L19 7" /></svg>
-              )}
-            </div>
-            Faixa Preta
-          </button>
+                })
+              }}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all ${
+                option.active
+                  ? option.key === 'ranking'
+                    ? 'bg-amber-500/15 border-amber-400/50 text-slate-200'
+                    : 'bg-slate-500/10 border-slate-500/30 text-slate-200'
+                  : 'border-white/[0.08] text-slate-400 hover:text-slate-300 hover:border-white/15'
+              }`}
+            >
+              <div className={`w-3 h-3 rounded-sm border flex items-center justify-center transition-all ${
+                option.active
+                  ? option.key === 'ranking'
+                    ? 'bg-amber-500 border-amber-400'
+                    : 'bg-slate-500 border-slate-400'
+                  : 'border-slate-600'
+              }`}>
+                {option.active && (
+                  <svg className="w-2 h-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={4} d="M5 13l4 4L19 7" /></svg>
+                )}
+              </div>
+              {option.label}
+            </button>
+          ))}
         </div>
 
         <button

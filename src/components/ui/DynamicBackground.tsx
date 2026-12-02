@@ -3,15 +3,19 @@
 import { useEffect, useState } from 'react'
 import { SITE_THEME_CHANGE_EVENT, normalizeSiteTheme, type SiteTheme } from '@/lib/siteTheme'
 
+type ActiveBackgroundTheme = SiteTheme | 'ranking'
+
 interface DynamicBackgroundProps {
   temaAtivo: SiteTheme
 }
 
 /** Slow, composited light movement behind the content. */
-function ThemeBackground({ theme }: { theme: SiteTheme }) {
+function ThemeBackground({ theme }: { theme: ActiveBackgroundTheme }) {
   const gradient = theme === 'ninja'
     ? 'radial-gradient(ellipse at 76% 8%, rgba(44,103,234,0.18) 0%, transparent 68%)'
-    : 'radial-gradient(ellipse at 76% 8%, rgba(78,128,237,0.12), transparent 68%)'
+    : theme === 'ranking'
+      ? 'radial-gradient(ellipse at 74% 8%, rgba(245,158,11,0.22) 0%, rgba(44,103,234,0.10) 45%, transparent 72%)'
+      : 'radial-gradient(ellipse at 76% 8%, rgba(78,128,237,0.12), transparent 68%)'
 
   return (
     <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#07132c]" aria-hidden="true">
@@ -27,12 +31,12 @@ function ThemeBackground({ theme }: { theme: SiteTheme }) {
 
 export default function DynamicBackground({ temaAtivo }: DynamicBackgroundProps) {
   const [siteThemeOverride, setSiteThemeOverride] = useState<SiteTheme | null>(null)
-  const [forcedTheme, setForcedTheme] = useState<'ninja' | null>(null)
+  const [forcedTheme, setForcedTheme] = useState<'ninja' | 'ranking' | null>(null)
 
   useEffect(() => {
     const handleForceTheme = (e: Event) => {
       const customEvent = e as CustomEvent<unknown>
-      setForcedTheme(customEvent.detail === 'ninja' ? 'ninja' : null)
+      setForcedTheme(customEvent.detail === 'ninja' || customEvent.detail === 'ranking' ? customEvent.detail : null)
     }
     const handleSiteTheme = (e: Event) => {
       const customEvent = e as CustomEvent<unknown>
@@ -47,12 +51,14 @@ export default function DynamicBackground({ temaAtivo }: DynamicBackgroundProps)
     }
   }, [])
 
-  const currentTheme = forcedTheme || siteThemeOverride || normalizeSiteTheme(temaAtivo)
+  const currentTheme: ActiveBackgroundTheme = forcedTheme || siteThemeOverride || normalizeSiteTheme(temaAtivo)
 
   useEffect(() => {
-    document.body.classList.remove('tema-copa', 'tema-raios', 'tema-ninja')
+    document.body.classList.remove('tema-copa', 'tema-raios', 'tema-ninja', 'tema-ranking')
     if (currentTheme === 'ninja') {
       document.body.classList.add('tema-ninja')
+    } else if (currentTheme === 'ranking') {
+      document.body.classList.add('tema-ranking')
     } else {
       document.body.classList.add('tema-raios')
     }

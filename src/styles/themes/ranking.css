@@ -1,0 +1,437 @@
+/* Ranking Theme — Championship Gold & Midnight Navy */
+@keyframes ranking-poster-sweep {
+  0% { transform: translate3d(-100%, 0, 0) skewX(-20deg); opacity: 0; }
+  16% { opacity: 0.78; }
+  100% { transform: translate3d(460%, 0, 0) skewX(-20deg); opacity: 0; }
+}
+
+.ranking-poster-sweep {
+  animation: ranking-poster-sweep 880ms cubic-bezier(0.16, 1, 0.3, 1) 160ms;
+}
+
+@keyframes ranking-art-reveal {
+  0% { opacity: 0; transform: translate3d(16px, 8px, 0) scale(.94); filter: blur(6px); }
+  100% { opacity: .72; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+
+@keyframes ranking-trophy-float {
+  0%, 100% { transform: translate3d(0, 2px, 0) rotate(-0.8deg); }
+  50% { transform: translate3d(0, -6px, 0) rotate(0.8deg); }
+}
+
+@keyframes ranking-trophy-sheen {
+  0%, 16% { transform: translateX(-80px) skewX(-20deg); opacity: 0; }
+  24% { opacity: 0.95; }
+  46% { transform: translateX(220px) skewX(-20deg); opacity: 0.9; }
+  54%, 100% { transform: translateX(240px) skewX(-20deg); opacity: 0; }
+}
+
+@keyframes ranking-halo-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes ranking-chevron-rise {
+  0%, 100% { transform: translate3d(0, 4px, 0); opacity: 0.22; }
+  45% { transform: translate3d(0, -5px, 0); opacity: 0.72; }
+}
+
+@keyframes ranking-spark-twinkle {
+  0%, 100% { opacity: 0.28; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+@keyframes ranking-podium-rise {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ranking-theme-beam {
+  0%, 8% { opacity: 0; transform: translate3d(-95%, 0, 0) skewX(-24deg); }
+  16% { opacity: .82; }
+  32%, 100% { opacity: 0; transform: translate3d(150%, 0, 0) skewX(-24deg); }
+}
+
+@keyframes ranking-city-entrance {
+  0% { transform: translate3d(-18px, 0, 0) skewX(-7deg); opacity: .55; }
+  75% { transform: translate3d(2px, 0, 0) skewX(1deg); opacity: 1; }
+  100% { transform: translate3d(0, 0, 0) skewX(0); opacity: 1; }
+}
+
+@keyframes ranking-city-letter {
+  0%, 28%, 100% {
+    color: #fde68a;
+    text-shadow: 0 1px 12px rgba(245, 158, 11, .28);
+  }
+  8%, 16% {
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, .9), 0 0 22px rgba(245, 158, 11, .82);
+  }
+}
+
+@keyframes ranking-city-rule {
+  0% { transform: scaleX(0); opacity: .4; }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes ranking-banner-sheen {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Card artwork & choreography */
+.ranking-theme-card .promo-card-glint {
+  background: linear-gradient(90deg, transparent, rgba(254, 243, 199, .96), transparent);
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, .68));
+}
+
+.ranking-trophy-art {
+  opacity: .72;
+  transform-origin: right center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .55) 26%, #000 60%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .55) 26%, #000 60%);
+  animation: ranking-art-reveal 720ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+  transition: opacity 320ms ease, filter 320ms ease;
+}
+
+.ranking-trophy-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ranking-trophy-float 5.2s ease-in-out 500ms infinite;
+}
+
+.ranking-trophy-sheen {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: ranking-trophy-sheen 6s cubic-bezier(.2, .8, .25, 1) 700ms infinite;
+}
+
+.ranking-halo-ring {
+  animation: ranking-halo-spin 28s linear infinite;
+}
+
+.ranking-podium-group {
+  animation: ranking-podium-rise 680ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+.ranking-chevron {
+  animation: ranking-chevron-rise 2.8s ease-in-out infinite;
+}
+.ranking-chevron-2 { animation-delay: 280ms; }
+.ranking-chevron-3 { animation-delay: 560ms; }
+
+.ranking-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ranking-spark-twinkle 3.4s ease-in-out infinite;
+}
+.ranking-spark-2 { animation-delay: 700ms; }
+.ranking-spark-3 { animation-delay: 1350ms; }
+.ranking-spark-4 { animation-delay: 2050ms; }
+.ranking-spark-5 { animation-delay: 2650ms; }
+
+.group:hover .ranking-trophy-art,
+.group:focus-visible .ranking-trophy-art {
+  opacity: .92;
+  filter: brightness(1.16) drop-shadow(0 0 22px rgba(251, 191, 36, .34));
+}
+
+.ranking-theme-beam {
+  width: 32%;
+  left: 40%;
+  right: auto;
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, .06) 14%, rgba(251, 191, 36, .3) 49%, rgba(255, 251, 235, .2) 53%, transparent 82%);
+  filter: blur(2px);
+  opacity: 0;
+  transform: translate3d(-95%, 0, 0) skewX(-24deg);
+}
+
+.ranking-motion-active .ranking-theme-beam {
+  animation: ranking-theme-beam 5.8s cubic-bezier(.18, .67, .25, 1) 800ms infinite;
+}
+
+.ranking-city-name {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.ranking-city-letter {
+  display: inline-block;
+  color: #fde68a;
+  text-shadow: 0 1px 12px rgba(245, 158, 11, .28);
+}
+
+.ranking-city::after {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #fbbf24, rgba(245, 158, 11, .65), transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.ranking-motion-active .ranking-city-name {
+  animation: ranking-city-entrance 650ms cubic-bezier(.16, 1, .3, 1) 170ms both;
+}
+
+.ranking-motion-active .ranking-city-letter {
+  animation: ranking-city-letter 7s ease-in-out var(--city-letter-delay, 0ms) infinite;
+}
+
+.ranking-motion-active .ranking-city::after {
+  animation: ranking-city-rule 550ms cubic-bezier(.16, 1, .3, 1) 360ms both;
+}
+
+.ranking-theme-card:not(.ranking-motion-active) .ranking-trophy-art,
+.ranking-theme-card:not(.ranking-motion-active) .ranking-trophy-group,
+.ranking-theme-card:not(.ranking-motion-active) .ranking-trophy-sheen,
+.ranking-theme-card:not(.ranking-motion-active) .ranking-halo-ring,
+.ranking-theme-card:not(.ranking-motion-active) .ranking-chevron,
+.ranking-theme-card:not(.ranking-motion-active) .ranking-spark,
+.ranking-theme-card:not(.ranking-motion-active) .ranking-theme-beam,
+.ranking-theme-card:not(.ranking-motion-active) .ranking-city-letter,
+.ranking-theme-card:not(.ranking-motion-active) .promo-card-glint {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .ranking-theme-card .ranking-trophy-art svg {
+    transition: transform 450ms cubic-bezier(.16, 1, .3, 1);
+  }
+  .ranking-theme-card:hover .ranking-trophy-art svg,
+  .group:focus-visible .ranking-theme-card .ranking-trophy-art svg {
+    transform: translate3d(-4px, -4px, 0) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='normal']) .ranking-poster-sweep,
+  html:not([data-motion='normal']) .ranking-trophy-art,
+  html:not([data-motion='normal']) .ranking-trophy-group,
+  html:not([data-motion='normal']) .ranking-trophy-sheen,
+  html:not([data-motion='normal']) .ranking-halo-ring,
+  html:not([data-motion='normal']) .ranking-chevron,
+  html:not([data-motion='normal']) .ranking-spark,
+  html:not([data-motion='normal']) .ranking-podium-group,
+  html:not([data-motion='normal']) .ranking-theme-beam,
+  html:not([data-motion='normal']) .ranking-city-name,
+  html:not([data-motion='normal']) .ranking-city-letter,
+  html:not([data-motion='normal']) .ranking-city::after {
+    animation: none;
+  }
+  html:not([data-motion='normal']) .ranking-trophy-art {
+    opacity: .72;
+    transition-duration: 160ms;
+  }
+  html:not([data-motion='normal']) .ranking-city::after {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+html[data-motion='eco'] .ranking-motion-active .ranking-theme-beam,
+html[data-motion='eco'] .ranking-trophy-sheen,
+html[data-motion='eco'] .ranking-halo-ring {
+  animation: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROMO DETAIL PAGE — TEMA RANKING (body.tema-ranking)
+   ═══════════════════════════════════════════════════════════════ */
+body.tema-ranking {
+  --ranking-bg: #071126;
+  --ranking-primary: #14274c;
+  --ranking-gold: #fbbf24;
+  --ranking-gold-soft: #fde68a;
+  background-image:
+    radial-gradient(ellipse 80% 48% at 50% -18%, rgba(245, 158, 11, 0.16), transparent),
+    radial-gradient(ellipse 52% 46% at 88% 92%, rgba(44, 103, 234, 0.1), transparent);
+}
+
+body.tema-ranking .site-backdrop-glow-left {
+  background: radial-gradient(circle, rgba(245, 158, 11, .22), rgba(245, 158, 11, 0) 68%);
+}
+
+body.tema-ranking .site-backdrop-glow-right {
+  background: radial-gradient(circle, rgba(251, 191, 36, .16), rgba(44, 103, 234, 0) 70%);
+}
+
+body.tema-ranking .site-backdrop-arena {
+  border-color: rgba(251, 191, 36, .24);
+  box-shadow: 0 0 80px rgba(245, 158, 11, .1), inset 0 0 70px rgba(245, 158, 11, .06);
+}
+
+body.tema-ranking .site-backdrop-beam {
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, .05) 18%, rgba(251, 191, 36, .2) 50%, rgba(245, 158, 11, .05) 82%, transparent);
+  border-inline-color: rgba(253, 230, 138, .12);
+}
+
+/* Hero Banner */
+.text-gradient-ranking {
+  background: linear-gradient(180deg, #ffffff 0%, #fef3c7 58%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 24px rgba(245, 158, 11, 0.24));
+}
+
+.ranking-hero-banner {
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 0%, rgba(245, 158, 11, 0.14), transparent 70%),
+    linear-gradient(160deg, rgba(20, 39, 76, 0.92) 0%, rgba(10, 22, 48, 0.96) 58%, rgba(7, 17, 38, 0.98) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.24);
+  border-radius: 24px;
+  padding: 2rem 1.25rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 20px 44px -18px rgba(0, 0, 0, 0.85),
+    0 0 36px -14px rgba(245, 158, 11, 0.18),
+    inset 0 1px 0 rgba(254, 243, 199, 0.12);
+}
+
+@media (min-width: 640px) {
+  .ranking-hero-banner {
+    padding: 3rem 2rem;
+  }
+}
+
+.ranking-hero-banner::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #78350f 0%, #fbbf24 30%, #fffbeb 50%, #f59e0b 75%, #78350f 100%);
+  background-size: 200% 100%;
+  animation: ranking-banner-sheen 7s ease-in-out infinite;
+}
+
+/* Base Card overrides */
+body.tema-ranking .obsidian-card {
+  border-color: rgba(251, 191, 36, 0.16);
+  background: #0c1d3d;
+}
+
+body.tema-ranking .obsidian-card:hover {
+  border-color: rgba(251, 191, 36, 0.34);
+  box-shadow:
+    0 14px 42px -12px rgba(0, 0, 0, 0.82),
+    0 0 26px -6px rgba(245, 158, 11, 0.12);
+}
+
+/* Podium customization — 1st Gold, 2nd Silver, 3rd Bronze */
+body.tema-ranking .copa-podium-1,
+body.tema-ranking .copa-podium-mobile-1 {
+  background: linear-gradient(145deg, #1b2848 0%, #27272e 38%, #1a1e30 70%, #0d162c 100%) !important;
+  border: 1px solid rgba(251, 191, 36, 0.52) !important;
+  box-shadow:
+    0 22px 44px -15px rgba(0, 0, 0, 0.9),
+    0 0 30px -6px rgba(245, 158, 11, 0.24),
+    inset 0 1px 1px rgba(254, 243, 199, 0.14) !important;
+}
+
+body.tema-ranking .copa-podium-1:hover {
+  border-color: #fbbf24 !important;
+  box-shadow:
+    0 26px 52px -12px rgba(0, 0, 0, 0.95),
+    0 0 38px -4px rgba(245, 158, 11, 0.36),
+    inset 0 1px 1px rgba(254, 243, 199, 0.2) !important;
+}
+
+body.tema-ranking .copa-podium-1 .podium-sparkle {
+  color: #fef3c7 !important;
+  background-color: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.42) !important;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.28) !important;
+}
+
+body.tema-ranking .copa-podium-1::after {
+  content: '🏆';
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  font-size: 1.5rem;
+  opacity: 0.26;
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.7));
+  pointer-events: none;
+}
+
+body.tema-ranking .copa-podium-1 .bg-blue-400 {
+  background: linear-gradient(90deg, #d97706, #fbbf24, #fef08a) !important;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.55) !important;
+}
+
+body.tema-ranking .copa-podium-2,
+body.tema-ranking .copa-podium-mobile-2 {
+  background: linear-gradient(145deg, #132444 0%, #1c3153 65%, #0c1934 100%) !important;
+  border: 1px solid rgba(226, 232, 240, 0.28) !important;
+}
+
+body.tema-ranking .copa-podium-2:hover {
+  border-color: rgba(226, 232, 240, 0.48) !important;
+  box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.82), 0 0 22px -4px rgba(226, 232, 240, 0.14) !important;
+}
+
+body.tema-ranking .copa-podium-3,
+body.tema-ranking .copa-podium-mobile-3 {
+  background: linear-gradient(145deg, #16223c 0%, #24263b 68%, #0d172e 100%) !important;
+  border: 1px solid rgba(217, 119, 6, 0.34) !important;
+}
+
+body.tema-ranking .copa-podium-3:hover {
+  border-color: rgba(245, 158, 11, 0.52) !important;
+  box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.82), 0 0 22px -4px rgba(217, 119, 6, 0.18) !important;
+}
+
+body.tema-ranking .copa-podium-3 .bg-blue-600 {
+  background: linear-gradient(90deg, #92400e, #d97706) !important;
+}
+
+/* Table styling */
+body.tema-ranking .copa-leaderboard-table {
+  border-color: rgba(251, 191, 36, 0.16) !important;
+  background-color: rgba(7, 17, 38, 0.88) !important;
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.86) !important;
+}
+
+body.tema-ranking .copa-leaderboard-table > div:first-child {
+  border-color: rgba(251, 191, 36, 0.12) !important;
+  background-color: rgba(6, 13, 29, 0.72) !important;
+}
+
+body.tema-ranking .copa-leaderboard-table .bg-blue-500 {
+  background: linear-gradient(90deg, #d97706, #fbbf24) !important;
+}
+
+body.tema-ranking .copa-leaderboard-table .text-blue-400,
+body.tema-ranking .copa-leaderboard-table .text-blue-300 {
+  color: #fde68a !important;
+}
+
+body.tema-ranking .copa-leaderboard-table .group:hover .group-hover\:text-blue-300 {
+  color: #fde68a !important;
+}
+
+/* Search, filters & regulation accents on Ranking promo page */
+.promo-page-ranking #ranking-search:focus {
+  border-color: rgba(251, 191, 36, 0.7) !important;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.25) !important;
+}
+
+.promo-page-ranking [role='group'][aria-label='Filtrar ranking por turno'] button[aria-pressed='true'] {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.26), rgba(20, 39, 76, 0.92)) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  color: #fef3c7 !important;
+}
+
+.promo-page-ranking .bullet-indicator {
+  color: #fbbf24 !important;
+}

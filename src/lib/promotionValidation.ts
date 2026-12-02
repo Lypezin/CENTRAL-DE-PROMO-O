@@ -132,6 +132,8 @@ function validRules(value: unknown): boolean {
   if (value.limite_ranking !== undefined && value.limite_ranking !== null
     && (!Number.isInteger(value.limite_ranking) || Number(value.limite_ranking) < 1 || Number(value.limite_ranking) > 500)) return false
   if (value.tema_ninja !== undefined && typeof value.tema_ninja !== 'boolean') return false
+  if (value.tema_ranking !== undefined && typeof value.tema_ranking !== 'boolean') return false
+  if (value.tema_ninja === true && value.tema_ranking === true) return false
   if (value.elite_internal !== undefined && typeof value.elite_internal !== 'boolean') return false
   if (value.regras_texto !== undefined && value.regras_texto !== null
     && (!Array.isArray(value.regras_texto) || value.regras_texto.length > 100

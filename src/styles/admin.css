@@ -180,6 +180,38 @@
   color: #bfdbfe;
 }
 
+.admin-theme .admin-public-preview [class*='text-amber-50'] {
+  color: #fffbeb;
+}
+
+.admin-theme .admin-public-preview [class*='text-amber-100'] {
+  color: #fef3c7;
+}
+
+.admin-theme .admin-public-preview [class*='text-amber-200'] {
+  color: #fde68a;
+}
+
+.admin-theme .admin-public-preview [class*='text-amber-300'] {
+  color: #fcd34d;
+}
+
+.admin-theme .admin-public-preview [class*='text-amber-400'] {
+  color: #fbbf24;
+}
+
+.admin-theme .admin-public-preview [class*='bg-black/20'] {
+  background-color: rgb(0 0 0 / 24%);
+}
+
+.admin-theme .admin-public-preview [class*='border-white/10'] {
+  border-color: rgb(255 255 255 / 12%);
+}
+
+.admin-theme .admin-public-preview [class*='border-white/20'] {
+  border-color: rgb(255 255 255 / 20%);
+}
+
 .admin-confirm-dialog::backdrop {
   background-color: rgb(15 23 42 / 45%);
 }
@@ -399,4 +431,24 @@
 .admin-shell[data-admin-theme='dark'] .admin-theme .admin-public-preview [class*='text-blue-300'],
 .admin-shell[data-admin-theme='dark'] .admin-theme .admin-public-preview [class*='text-blue-400'] {
   color: #bfdbfe;
+}
+
+.admin-shell[data-admin-theme='dark'] .admin-theme .admin-public-preview [class*='text-amber-50'] {
+  color: #fffbeb;
+}
+
+.admin-shell[data-admin-theme='dark'] .admin-theme .admin-public-preview [class*='text-amber-100'] {
+  color: #fef3c7;
+}
+
+.admin-shell[data-admin-theme='dark'] .admin-theme .admin-public-preview [class*='text-amber-200'] {
+  color: #fde68a;
+}
+
+.admin-shell[data-admin-theme='dark'] .admin-theme .admin-public-preview [class*='text-amber-300'] {
+  color: #fcd34d;
+}
+
+.admin-shell[data-admin-theme='dark'] .admin-theme .admin-public-preview [class*='text-amber-400'] {
+  color: #fbbf24;
 }

@@ -36,6 +36,7 @@ type WizardDraft = {
   rulesText: string[]
   destaqueCopa: boolean
   temaNinja: boolean
+  temaRanking?: boolean
   prizeGroups: DraftPrizeGroup[]
 }
 
@@ -127,6 +128,8 @@ function parseWizardDraft(value: unknown): WizardDraft | null {
     || !value.levels.every((level) => isRecord(level) && typeof level.id === 'string' && isFiniteNumber(level.nivel) && isFiniteNumber(level.meta) && isFiniteNumber(level.premio))
     || !Array.isArray(value.rulesText) || value.rulesText.length === 0 || value.rulesText.length > 100 || !value.rulesText.every((rule) => typeof rule === 'string')
     || typeof value.destaqueCopa !== 'boolean' || typeof value.temaNinja !== 'boolean'
+    || (value.temaRanking !== undefined && typeof value.temaRanking !== 'boolean')
+    || (value.temaNinja === true && value.temaRanking === true)
     || !Array.isArray(value.prizeGroups) || value.prizeGroups.length > validShifts.length
     || !value.prizeGroups.every((group) => isRecord(group) && typeof group.turno === 'string' && validShifts.includes(group.turno)
       && isFiniteNumber(group.minimo_corridas) && Array.isArray(group.premios) && group.premios.length <= 100
@@ -200,6 +203,7 @@ export default function CreatePromotionWizard() {
   const [levels, setLevels] = useState<DraftLevel[]>(defaultLevels)
   const [rulesText, setRulesText] = useState<string[]>([''])
   const [temaNinja, setTemaNinja] = useState(false)
+  const [temaRanking, setTemaRanking] = useState(false)
   const [prizeGroups, setPrizeGroups] = useState(defaultPrizeGroups)
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -216,9 +220,9 @@ export default function CreatePromotionWizard() {
     || JSON.stringify(activeShifts) !== JSON.stringify(SHIFTS.map(({ key }) => key))
     || limitRanking !== 15 || minimumGoal !== 50 || goalPrize !== 150
     || JSON.stringify(levels) !== JSON.stringify(defaultLevels())
-    || rulesText.some((rule) => rule.trim()) || temaNinja
+    || rulesText.some((rule) => rule.trim()) || temaNinja || temaRanking
     || JSON.stringify(prizeGroups) !== JSON.stringify(defaultPrizeGroups())
-  ), [activeShifts, cidade, dataFim, dataInicio, descricao, format, goalPrize, grouping, levels, limitRanking, metric, minimumGoal, nome, prizeGroups, rulesText, step, temaNinja])
+  ), [activeShifts, cidade, dataFim, dataInicio, descricao, format, goalPrize, grouping, levels, limitRanking, metric, minimumGoal, nome, prizeGroups, rulesText, step, temaNinja, temaRanking])
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -244,6 +248,7 @@ export default function CreatePromotionWizard() {
             setLevels(draft.levels)
             setRulesText(draft.rulesText)
             setTemaNinja(draft.temaNinja)
+            setTemaRanking(Boolean(draft.temaRanking))
             setPrizeGroups(draft.prizeGroups)
             setHasRecoveredDraft(true)
           } else {
@@ -281,6 +286,7 @@ export default function CreatePromotionWizard() {
       rulesText,
       destaqueCopa: false,
       temaNinja,
+      temaRanking,
       prizeGroups,
     }
     try {
@@ -292,7 +298,7 @@ export default function CreatePromotionWizard() {
     } catch {
       // O wizard continua funcional mesmo se o navegador bloquear o armazenamento.
     }
-  }, [activeShift, activeShifts, cidade, dataFim, dataInicio, descricao, draftHydrated, format, goalPrize, grouping, hasUserEnteredData, levels, limitRanking, metric, minimumGoal, nome, prizeGroups, rulesText, step, temaNinja])
+  }, [activeShift, activeShifts, cidade, dataFim, dataInicio, descricao, draftHydrated, format, goalPrize, grouping, hasUserEnteredData, levels, limitRanking, metric, minimumGoal, nome, prizeGroups, rulesText, step, temaNinja, temaRanking])
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -346,6 +352,7 @@ export default function CreatePromotionWizard() {
     const configRegras: RegrasPromocao = {
       limite_ranking: limitRanking,
       tema_ninja: temaNinja,
+      tema_ranking: temaRanking,
       regras_texto: rulesText.map((rule) => rule.trim()).filter(Boolean),
       mecanica: mechanic,
     }
@@ -367,7 +374,7 @@ export default function CreatePromotionWizard() {
       created_at: timestamp,
       updated_at: timestamp,
     }
-  }, [cidade, configPremios, configTurnos, dataFim, dataInicio, descricao, limitRanking, mechanic, nome, rulesText, temaNinja])
+  }, [cidade, configPremios, configTurnos, dataFim, dataInicio, descricao, limitRanking, mechanic, nome, rulesText, temaNinja, temaRanking])
 
   const totalRewards = format === 'ranking'
     ? configPremios.reduce((count, group) => count + (group.premios?.length ?? 0), 0)
@@ -571,6 +578,7 @@ export default function CreatePromotionWizard() {
         config_regras: {
           limite_ranking: limitRanking,
           tema_ninja: temaNinja,
+          tema_ranking: temaRanking,
           regras_texto: rulesText.map((rule) => rule.trim()).filter(Boolean),
           mecanica: mechanic,
         },
@@ -628,6 +636,7 @@ export default function CreatePromotionWizard() {
     setLevels(defaultLevels())
     setRulesText([''])
     setTemaNinja(false)
+    setTemaRanking(false)
     setPrizeGroups(defaultPrizeGroups())
     setStepError('')
     setHasRecoveredDraft(false)
@@ -788,17 +797,22 @@ export default function CreatePromotionWizard() {
                         <legend className="mb-3 text-sm font-bold text-slate-200">Tema visual</legend>
                         <p className="mb-3 text-xs text-slate-400">A identidade escolhida aparece no card público e na página da campanha.</p>
                         <div className="flex flex-wrap gap-2">
+                          <ThemeButton label="Sem tema" active={!temaNinja && !temaRanking} color="default" onClick={() => {
+                            setTemaNinja(false)
+                            setTemaRanking(false)
+                          }} />
                           <ThemeButton label="Faixa Preta" active={temaNinja} color="zinc" onClick={() => {
-                            setTemaNinja((value) => {
-                              const nextValue = !value
-                              if (nextValue) {
-                                if (metric !== 'faturamento_taxas') setMetric('faturamento_taxas')
-                              }
-                              return nextValue
-                            })
+                            setTemaNinja(true)
+                            setTemaRanking(false)
+                            if (metric !== 'faturamento_taxas') setMetric('faturamento_taxas')
+                          }} />
+                          <ThemeButton label="Ranking" active={temaRanking} color="amber" onClick={() => {
+                            setTemaRanking(true)
+                            setTemaNinja(false)
                           }} />
                         </div>
                         {temaNinja && <p className="mt-2 text-xs text-slate-400">Faixa Preta utiliza valor das taxas como métrica.</p>}
+                        {temaRanking && <p className="mt-2 text-xs text-slate-400">Tema esportivo com troféu, pódio e animações em dourado. Compatível com qualquer métrica.</p>}
                       </fieldset>
 
                       <div className="mt-7 border-t border-white/[.08] pt-5">
@@ -908,7 +922,7 @@ export default function CreatePromotionWizard() {
                           <SummaryItem label="Métrica" value={METRICS.find((option) => option.value === metric)?.label ?? 'Corridas concluídas'} />
                           <SummaryItem label="Turnos" value={configTurnos.map((shift) => shift === 'GERAL' ? 'Geral' : shiftInfo(shift)?.short ?? shift).join(', ')} />
                           <SummaryItem label="Premiações configuradas" value={`${totalRewards} item(ns)`} />
-                          <SummaryItem label="Tema" value={temaNinja ? 'Faixa Preta' : 'Esportivo padrão'} />
+                          <SummaryItem label="Tema" value={temaNinja ? 'Faixa Preta' : temaRanking ? 'Ranking' : 'Sem tema (padrão)'} />
                         </dl>
                         <div className="mt-5 border-t border-white/[.08] pt-4">
                           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Detalhes das premiações</h3>
@@ -990,9 +1004,18 @@ function ChoiceButton({ selected, onClick, children }: { selected: boolean; onCl
   return <button type="button" aria-pressed={selected} onClick={onClick} className={`min-h-11 rounded-lg border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${selected ? 'border-blue-300/45 bg-blue-300/[.08] text-blue-100' : 'border-white/10 text-slate-400 hover:border-white/20 hover:text-slate-100'}`}>{children}</button>
 }
 
-function ThemeButton({ label, active, color, onClick }: { label: string; active: boolean; color: 'amber' | 'zinc'; onClick: () => void }) {
-  const activeClasses = color === 'amber' ? 'border-blue-300/50 bg-blue-300/[.08] text-blue-100' : 'border-blue-300/40 bg-blue-300/[.07] text-slate-100'
-  return <button type="button" onClick={onClick} aria-pressed={active} className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${active ? activeClasses : 'border-white/10 bg-black/20 text-slate-400 hover:border-white/20 hover:text-slate-100'}`}><span className={`h-2 w-2 rounded-full ${active ? color === 'amber' ? 'bg-blue-200' : 'bg-blue-200' : 'bg-slate-600'}`} />{label}{active && <Icon name="check" className="h-3.5 w-3.5" />}</button>
+function ThemeButton({ label, active, color, onClick }: { label: string; active: boolean; color: 'default' | 'amber' | 'zinc'; onClick: () => void }) {
+  const activeClasses = color === 'amber'
+    ? 'border-amber-400/60 bg-amber-400/[.12] text-slate-100'
+    : 'border-blue-300/45 bg-blue-300/[.08] text-slate-100'
+  const dotClasses = active
+    ? color === 'amber'
+      ? 'bg-amber-400'
+      : color === 'zinc'
+        ? 'bg-blue-400'
+        : 'bg-slate-400'
+    : 'bg-slate-600'
+  return <button type="button" onClick={onClick} aria-pressed={active} className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${active ? activeClasses : 'border-white/10 bg-black/20 text-slate-400 hover:border-white/20 hover:text-slate-100'}`}><span className={`h-2 w-2 rounded-full ${dotClasses}`} />{label}{active && <Icon name="check" className="h-3.5 w-3.5" />}</button>
 }
 
 function SummaryItem({ label, value }: { label: string; value: string }) {

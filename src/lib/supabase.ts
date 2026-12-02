@@ -61,6 +61,7 @@ export interface RegrasPromocao {
   ordem?: number
   limite_ranking?: number
   tema_ninja?: boolean
+  tema_ranking?: boolean
   elite_internal?: boolean
   regras_texto?: string[]
   mecanica?: MecanicaPromocao
